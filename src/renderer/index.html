@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PicSense — فرز ذكي للصور</title>
+  <link rel="stylesheet" href="styles/fonts.css" />
+  <link rel="stylesheet" href="styles/app.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- (1) NAV -->
+    <header data-section="nav">
+      <nav class="nav">
+        <div class="nav-right">
+          <div class="logo" id="logoBtn" role="button" tabindex="0">
+            <div class="logo-mark">
+              <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5 10C5 6.686 7.686 4 11 4H25C28.314 4 31 6.686 31 10V21C31 24.314 28.314 27 25 27H14L8 32V27H11C7.686 27 5 24.314 5 21V10Z" stroke="#D84A32" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M10.5 15.5C12.2 12.6 15 11.2 18 11.2C21 11.2 23.8 12.6 25.5 15.5C23.8 18.4 21 19.8 18 19.8C15 19.8 12.2 18.4 10.5 15.5Z" stroke="#D84A32" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="18" cy="15.5" r="2.2" fill="#D84A32"/>
+                <path d="M29.5 27V32M27 29.5H32" stroke="#D84A32" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="logo-name num">PicSense</span>
+          </div>
+          <div class="nav-links">
+            <button type="button" class="nav-link active" data-view="workspace" data-i18n="nav.workspace">مساحة الصور</button>
+            <button type="button" class="nav-link" data-view="history" data-i18n="nav.history">التحليلات السابقة</button>
+            <button type="button" class="nav-link" data-view="how" data-i18n="nav.how">كيف يعمل PicSense؟</button>
+          </div>
+        </div>
+        <div class="nav-left">
+          <span id="keyStatusPill" class="key-pill missing">
+            <span class="key-dot"></span>
+            <span id="keyStatusText">مفتاح Gemini غير مُعد</span>
+          </span>
+          <button type="button" class="btn-header-pill" id="themeToggleBtn" title="تبديل الوضع الليلي">
+            <svg id="themeToggleIcon" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+            </svg>
+            <span id="themeToggleText">الوضع الليلي</span>
+          </button>
+          <button type="button" class="btn-header-pill" id="langToggleBtn" title="تغيير اللغة / Switch Language">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>
+            </svg>
+            <span id="langToggleText">English</span>
+          </button>
+          <button type="button" class="btn-settings" id="openSettingsBtn" data-i18n="nav.settings">الإعدادات</button>
+        </div>
+      </nav>
+      <div class="nav-divider"></div>
+    </header>
+
+    <!-- Global notice banner -->
+    <div id="noticeBanner" class="notice-banner hidden" role="status">
+      <span id="noticeText"></span>
+      <div class="notice-actions">
+        <button type="button" id="noticeSettingsBtn" class="notice-btn hidden" data-i18n="notice.openSettings">فتح الإعدادات</button>
+        <button type="button" id="noticeCloseBtn" class="notice-btn" data-i18n="notice.close">إغلاق</button>
+      </div>
+    </div>
+
+    <!-- WORKSPACE VIEW -->
+    <main id="workspaceView" class="main-area">
+      <!-- (2) HERO -->
+      <section class="hero" data-section="hero">
+        <div class="hero-right">
+          <div class="eyebrow" data-i18n="hero.eyebrow">ذكريات تستحق مكانها</div>
+          <h1 class="hero-title"><span data-i18n="hero.title1">الفوضى أقل.</span><br/><span class="line2" data-i18n="hero.title2">الذكريات أوضح.</span></h1>
+          <p class="hero-desc" data-i18n="hero.desc">فرز ذكي لصورك عبر Gemini، يمنح اللحظات المهمة مساحة أكبر مع بقاء القرار الكامل بيدك.</p>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title" data-i18n="summary.title">دفعة اليوم</div>
+          <div class="summary-num num" id="summaryTotal">0</div>
+          <div class="summary-sub" data-i18n="summary.sub">صورة تم تحليلها</div>
+          <div class="bar">
+            <div class="bar-keep" id="summaryBarKeep"></div>
+            <div class="bar-rev" id="summaryBarRev"></div>
+          </div>
+          <div class="bar-legend">
+            <span class="legend-keep" id="summaryKeepText">0 للاحتفاظ</span>
+            <span class="legend-rev" id="summaryRevText">0 للمراجعة</span>
+          </div>
+          <div class="summary-meta" id="summaryMetaText">أضف صوراً لبدء الفرز الذكي</div>
+        </div>
+      </section>
+
+      <!-- (3) UPLOAD -->
+      <section class="upload" id="uploadZone" data-section="upload">
+        <div class="upload-right">
+          <div class="upload-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="upload-title" data-i18n="upload.title">مكان صغير، لبداية أخف.</div>
+            <div class="upload-desc" data-i18n="upload.desc">اسحب صورك هنا أو اخترها من جهازك — لا يُحذف أي ملف تلقائياً</div>
+          </div>
+        </div>
+        <div class="upload-left">
+          <span class="formats num">JPG · PNG · WEBP</span>
+          <button type="button" class="btn-add" id="addPhotosBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span data-i18n="upload.addBtn">إضافة صور</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- (4) GALLERY -->
+      <section class="gallery" id="gallerySection" data-section="gallery">
+        <div class="gallery-head">
+          <div class="gallery-head-right">
+            <h2 class="gallery-title" data-i18n="gallery.title">مساحة صورك</h2>
+            <div class="filters" id="workspaceFilters">
+              <button type="button" class="filter active" data-filter="all"><span data-i18n="filter.all">الكل</span> <span class="num" id="countAll">0</span></button>
+              <button type="button" class="filter" data-filter="keep"><span data-i18n="filter.keep">للاحتفاظ</span> <span class="num" id="countKeep">0</span></button>
+              <button type="button" class="filter" data-filter="review"><span data-i18n="filter.review">للمراجعة</span> <span class="num" id="countReview">0</span></button>
+              <button type="button" class="filter filter-dup" id="duplicatesFilterBtn" data-filter="duplicates" title="فحص الصور المكررة والمتشابهة"><span data-i18n="filter.duplicates">مكررة</span> <span class="num" id="countDuplicates">0</span></button>
+              <button type="button" class="filter filter-err hidden" id="errorFilterBtn" data-filter="error"><span data-i18n="filter.error">تعذّر</span> <span class="num" id="countError">0</span></button>
+            </div>
+          </div>
+          <div class="gallery-controls">
+            <button type="button" class="btn-retry-all hidden" id="retryFailedBtn"><span data-i18n="gallery.retryFailed">إعادة تحميل المتعذّر</span> (<span class="num" id="retryFailedCount">0</span>)</button>
+            <div class="view-toggle">
+              <button type="button" class="view-btn active" id="gridViewBtn" title="عرض شبكة">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+              </button>
+              <button type="button" class="view-btn" id="listViewBtn" title="عرض قائمة">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+              </button>
+            </div>
+            <button type="button" class="sort-btn" id="sortToggleBtn">الأحدث أولاً ▾</button>
+          </div>
+        </div>
+        <!-- Category Filters -->
+        <div class="category-bar" id="workspaceCategoryFilters">
+          <span class="category-label" data-i18n="cat.label">التصنيف:</span>
+          <button type="button" class="cat-chip active" data-cat="all"><span data-i18n="cat.all">الكل</span> <span class="num" id="catCountAll">0</span></button>
+          <button type="button" class="cat-chip" data-cat="nature"><span data-i18n="cat.nature">طبيعة</span> <span class="num" id="catCountNature">0</span></button>
+          <button type="button" class="cat-chip" data-cat="people"><span data-i18n="cat.people">أشخاص</span> <span class="num" id="catCountPeople">0</span></button>
+          <button type="button" class="cat-chip" data-cat="animals"><span data-i18n="cat.animals">حيوانات</span> <span class="num" id="catCountAnimals">0</span></button>
+          <button type="button" class="cat-chip" data-cat="screenshot"><span data-i18n="cat.screenshot">سكرين شوت</span> <span class="num" id="catCountScreenshot">0</span></button>
+          <button type="button" class="cat-chip" data-cat="documents"><span data-i18n="cat.documents">مستندات</span> <span class="num" id="catCountDocuments">0</span></button>
+          <button type="button" class="cat-chip" data-cat="other"><span data-i18n="cat.other">أخرى</span> <span class="num" id="catCountOther">0</span></button>
+        </div>
+
+        <!-- Selection & Bulk Action Toolbar -->
+        <div class="selection-bar hidden" id="workspaceSelectionBar">
+          <div class="selection-bar-right">
+            <button type="button" class="btn-sel" id="selectAllWorkspaceBtn" data-i18n="sel.all">تحديد الكل</button>
+            <button type="button" class="btn-sel hidden" id="selectExtraDuplicatesBtn" data-i18n="sel.extraDup">تحديد النسخ الزائدة</button>
+            <button type="button" class="btn-sel hidden" id="clearSelectionWorkspaceBtn" data-i18n="sel.clear">إلغاء التحديد</button>
+            <span class="selection-count" id="workspaceSelectionCount">حدّد صوراً لحذفها مباشرة</span>
+          </div>
+          <div class="selection-bar-left">
+            <button type="button" class="btn-delete-bulk" id="deleteSelectedWorkspaceBtn" disabled><span data-i18n="sel.delete">حذف المحدّد</span> (<span class="num" id="deleteSelectedWorkspaceCount">0</span>)</button>
+          </div>
+        </div>
+
+        <div id="emptyGalleryState" class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 15l-5-5L5 19"/>
+            </svg>
+          </div>
+          <h3 class="empty-title" data-i18n="empty.title">مساحتك جاهزة لاستقبال صورك</h3>
+          <p class="empty-desc" id="emptyStateDesc">أضف صوراً بصيغة JPG أو PNG أو WEBP وسيقوم Gemini بفرزها وتصنيفها مع إمكانية فحص المكرر وحذف ما تختاره مباشرة.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn-primary" id="emptyAddBtn" data-i18n="empty.addBtn">إضافة صور الآن</button>
+            <button type="button" class="btn-secondary hidden" id="emptySettingsBtn" data-i18n="empty.settingsBtn">إعداد مفتاح Gemini</button>
+          </div>
+        </div>
+
+        <div id="cardsGrid" class="cards hidden"></div>
+      </section>
+
+      <!-- (5) REASSURE -->
+      <section class="reassure" data-section="reassure">
+        <div class="reassure-right">
+          <div class="shield">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l8 3v6c0 5-3.5 9-8 9s-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="reassure-title" data-i18n="reassure.title">القرار لك، دائمًا.</div>
+            <div class="reassure-desc" data-i18n="reassure.desc">نقترح ما يستحق المراجعة، ولا نحذف أي صورة تلقائيًا — والحذف المباشر ينقل اختيارك إلى سلة المحذوفات بعد تأكيدك.</div>
+          </div>
+        </div>
+        <button type="button" class="btn-review" id="reviewCountBtn">مراجعة 0 صور</button>
+      </section>
+    </main>
+
+    <!-- HISTORY VIEW -->
+    <section id="historyView" class="subpage hidden">
+      <div class="subpage-head">
+        <div>
+          <h1 class="subpage-title" data-i18n="history.title">التحليلات السابقة</h1>
+          <p class="subpage-desc" data-i18n="history.desc">سجل محلي لنتائج الفرز المحفوظة على جهازك — يمكنك فحص المكرر والفرز والحذف المباشر من هنا أيضاً.</p>
+        </div>
+        <div class="gallery-controls">
+          <div class="filters" id="historyFilters">
+            <button type="button" class="filter active" data-hfilter="all"><span data-i18n="filter.all">الكل</span> <span class="num" id="hCountAll">0</span></button>
+            <button type="button" class="filter" data-hfilter="keep"><span data-i18n="filter.keep">للاحتفاظ</span> <span class="num" id="hCountKeep">0</span></button>
+            <button type="button" class="filter" data-hfilter="review"><span data-i18n="filter.review">للمراجعة</span> <span class="num" id="hCountReview">0</span></button>
+            <button type="button" class="filter filter-dup" id="historyDuplicatesBtn" data-hfilter="duplicates"><span data-i18n="filter.duplicates">مكررة</span> <span class="num" id="hCountDuplicates">0</span></button>
+          </div>
+          <button type="button" class="btn-danger-soft" id="clearHistoryBtn" data-i18n="history.clear">مسح السجل المحلي</button>
+        </div>
+      </div>
+
+      <!-- History Category Filters -->
+      <div class="category-bar" id="historyCategoryFilters">
+        <span class="category-label" data-i18n="cat.label">التصنيف:</span>
+        <button type="button" class="cat-chip active" data-hcat="all"><span data-i18n="cat.all">الكل</span> <span class="num" id="hCatCountAll">0</span></button>
+        <button type="button" class="cat-chip" data-hcat="nature"><span data-i18n="cat.nature">طبيعة</span> <span class="num" id="hCatCountNature">0</span></button>
+        <button type="button" class="cat-chip" data-hcat="people"><span data-i18n="cat.people">أشخاص</span> <span class="num" id="hCatCountPeople">0</span></button>
+        <button type="button" class="cat-chip" data-hcat="animals"><span data-i18n="cat.animals">حيوانات</span> <span class="num" id="hCatCountAnimals">0</span></button>
+        <button type="button" class="cat-chip" data-hcat="screenshot"><span data-i18n="cat.screenshot">سكرين شوت</span> <span class="num" id="hCatCountScreenshot">0</span></button>
+        <button type="button" class="cat-chip" data-hcat="documents"><span data-i18n="cat.documents">مستندات</span> <span class="num" id="hCatCountDocuments">0</span></button>
+        <button type="button" class="cat-chip" data-hcat="other"><span data-i18n="cat.other">أخرى</span> <span class="num" id="hCatCountOther">0</span></button>
+      </div>
+
+      <!-- History Selection Bar -->
+      <div class="selection-bar hidden" id="historySelectionBar">
+        <div class="selection-bar-right">
+          <button type="button" class="btn-sel" id="selectAllHistoryBtn" data-i18n="sel.all">تحديد الكل</button>
+          <button type="button" class="btn-sel hidden" id="selectExtraHistoryDupBtn" data-i18n="sel.extraDup">تحديد النسخ الزائدة</button>
+          <button type="button" class="btn-sel hidden" id="clearSelectionHistoryBtn" data-i18n="sel.clear">إلغاء التحديد</button>
+          <span class="selection-count" id="historySelectionCount">حدّد صوراً لحذفها مباشرة</span>
+        </div>
+        <div class="selection-bar-left">
+          <button type="button" class="btn-delete-bulk" id="deleteSelectedHistoryBtn" disabled><span data-i18n="sel.delete">حذف المحدّد</span> (<span class="num" id="deleteSelectedHistoryCount">0</span>)</button>
+        </div>
+      </div>
+
+      <div id="historyEmptyState" class="empty-state hidden">
+        <h3 class="empty-title" data-i18n="history.emptyTitle">لا توجد تحليلات محفوظة بعد</h3>
+        <p class="empty-desc" data-i18n="history.emptyDesc">عندما تقوم بتحليل صور في «مساحة الصور»، تُحفظ نتائجها هنا تلقائياً لترجع إليها متى شئت.</p>
+        <button type="button" class="btn-primary" id="goWorkspaceFromHistoryBtn" data-i18n="history.goWorkspace">الانتقال لمساحة الصور</button>
+      </div>
+      <div id="historyCardsGrid" class="cards hidden"></div>
+    </section>
+    <!-- HOW IT WORKS VIEW -->
+    <section id="howItWorksView" class="subpage hidden">
+      <div class="subpage-head">
+        <div>
+          <h1 class="subpage-title" data-i18n="how.title">كيف يعمل PicSense؟</h1>
+          <p class="subpage-desc" data-i18n="how.desc">تجربة فرز هادئة وآمنة تحترم ذكرياتك وخصوصيتك.</p>
+        </div>
+        <button type="button" class="btn-primary" id="goWorkspaceFromHowBtn" data-i18n="how.startBtn">ابدأ فرز الصور</button>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-num num">1</div>
+          <h2 class="step-title" data-i18n="how.s1Title">أضف صورك بأمان</h2>
+          <p class="step-text" data-i18n="how.s1Desc">اختر صوراً بصيغة JPG أو PNG أو WEBP بالسحب والإفلات أو عبر زر الإضافة. لا يُحذف أي ملف تلقائياً دون قرارك.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num num">2</div>
+          <h2 class="step-title" data-i18n="how.s2Title">تصغير ذكي وتحليل وتصنيف</h2>
+          <p class="step-text" data-i18n="how.s2Desc">يتم تصغير نسخة مؤقتة في الذاكرة (أطول ضلع ≤ 1024px) وإرسالها إلى Gemini لتقييم الجودة والتصنيف (طبيعة، أشخاص، حيوانات، سكرين شوت...) مع فحص المكرر محلياً.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num num">3</div>
+          <h2 class="step-title" data-i18n="how.s3Title">القرار والحذف المباشر بيدك</h2>
+          <p class="step-text" data-i18n="how.s3Desc">يمكنك تحديد صورة أو مجموعة صور في أي خانة وحذفها مباشرة إلى سلة المحذوفات من داخل التطبيق دون الحاجة لفتح مجلدها يدوياً.</p>
+        </article>
+      </div>
+
+      <div class="privacy-box">
+        <h3 data-i18n="how.privTitle">أمان المفتاح والخصوصية</h3>
+        <p data-i18n="how.privDesc">يُحفظ مفتاح Gemini API مشفّراً محلياً على جهازك باستخدام Windows DPAPI عبر Electron safeStorage ولا يُكتب في أي ملف مشروع. وتُرسل الصور إلى Gemini لغرض التحليل فقط.</p>
+      </div>
+    </section>
+
+    <!-- (6) FOOTER -->
+    <footer class="footer" data-section="footer">
+      <div><span class="footer-brand num">PicSense</span><span class="footer-sep">/</span><span data-i18n="footer.tagline">صور أقل، معنى أكثر</span></div>
+      <div data-i18n="footer.note">تُرسل الصور إلى Gemini للتحليل فقط · الحذف المباشر ينقل الملفات إلى سلة المحذوفات بعد تأكيدك</div>
+    </footer>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="settingsTitle" data-i18n="settings.title">إعدادات PicSense</h2>
+        <button type="button" class="modal-close" id="closeSettingsBtn" aria-label="إغلاق">×</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="modal-tab active" id="settingsTabBtnApi" data-settings-tab="api" data-i18n="settings.tabApi">مفتاح Gemini API</button>
+        <button type="button" class="modal-tab" id="settingsTabBtnAbout" data-settings-tab="about" data-i18n="settings.tabAbout">حول البرنامج (About)</button>
+      </div>
+
+      <div id="settingsApiPanel" class="settings-panel">
+        <p class="help-note">
+          <span data-i18n="settings.help">يستخدم التطبيق نموذج Gemini Flash المجاني. يمكنك إنشاء مفتاح مجاني من Google AI Studio ثم حفظه هنا مشفراً على جهازك.</span>
+          <button type="button" class="link-btn" id="openAiStudioBtn" data-i18n="settings.openAiStudio">فتح Google AI Studio</button>
+        </p>
+
+        <div>
+          <label class="field-label" for="apiKeyInput" data-i18n="settings.keyLabel">مفتاح Gemini API</label>
+          <div class="input-row">
+            <input type="password" id="apiKeyInput" class="text-input" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+            <button type="button" class="btn-secondary" id="toggleKeyVisibilityBtn">إظهار</button>
+          </div>
+        </div>
+
+        <div id="settingsCurrentStatus" class="status-box">جاري التحقق من الحالة...</div>
+        <div id="settingsFeedback" class="status-box hidden"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="saveKeyBtn" data-i18n="settings.saveBtn">حفظ المفتاح</button>
+          <button type="button" class="btn-secondary" id="testKeyBtn" data-i18n="settings.testBtn">اختبار المفتاح</button>
+          <button type="button" class="btn-danger-soft" id="clearKeyBtn" data-i18n="settings.clearBtn">حذف المفتاح</button>
+        </div>
+      </div>
+
+      <div id="settingsAboutPanel" class="settings-panel hidden">
+        <div class="about-hero">
+          <div class="about-logo">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 10C5 6.686 7.686 4 11 4H25C28.314 4 31 6.686 31 10V21C31 24.314 28.314 27 25 27H14L8 32V27H11C7.686 27 5 24.314 5 21V10Z" stroke="#D84A32" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M10.5 15.5C12.2 12.6 15 11.2 18 11.2C21 11.2 23.8 12.6 25.5 15.5C23.8 18.4 21 19.8 18 19.8C15 19.8 12.2 18.4 10.5 15.5Z" stroke="#D84A32" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="18" cy="15.5" r="2.2" fill="#D84A32"/>
+              <path d="M29.5 27V32M27 29.5H32" stroke="#D84A32" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="about-app-name num">PicSense <span class="num" id="aboutVersionBadge">v1.0.0</span></h3>
+            <p class="about-app-sub" data-i18n="about.subtitle">فرز وتصنيف ذكي للصور لسطح المكتب عبر Gemini AI</p>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-item">
+            <div class="about-label" data-i18n="about.devLabel">المطوّر</div>
+            <div class="about-value" id="aboutDevName" data-i18n="about.devName">طارق (Tarek)</div>
+          </div>
+          <div class="about-item">
+            <div class="about-label" data-i18n="about.techLabel">التقنية</div>
+            <div class="about-value num">Electron · Sharp · Gemini AI</div>
+          </div>
+          <div class="about-item full">
+            <div class="about-label" data-i18n="about.bioLabel">نبذة</div>
+            <div class="about-value" id="aboutDevBio" data-i18n="about.devBio">أداة مكتبية لفرز الصور وتصنيفها وكشف المكرر محلياً مع بقاء القرار الكامل بيد المستخدم. (جاهز لإضافة معلوماتك الشخصية وروابطك هنا)</div>
+          </div>
+          <div class="about-item full">
+            <div class="about-label" data-i18n="about.updateLabel">التحديثات</div>
+            <div class="about-value">
+              <div id="updateStatus" class="status-box"></div>
+              <div class="update-actions">
+                <button type="button" class="btn-settings" id="updateCheckBtn" data-i18n="update.check">فحص التحديث</button>
+                <button type="button" class="btn-settings hidden" id="updateOpenBtn" data-i18n="update.open">تنزيل النسخة الجديدة</button>
+                <button type="button" class="btn-settings" id="githubBtn" data-i18n="update.github">صفحة المشروع على GitHub</button>
+              </div>
+            </div>
+          </div>
+          <div class="about-item full">
+            <div class="about-label" data-i18n="about.privacyLabel">الخصوصية والأمان</div>
+            <div class="about-value" data-i18n="about.privacyVal">لا يُحذف أي ملف تلقائياً — الحذف ينقل اختيارك إلى سلة المحذوفات، ومفتاح API يُحفظ مشفّراً محلياً.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAILS MODAL -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h2 class="modal-title num" id="detailTitle">تفاصيل الصورة</h2>
+        <button type="button" class="modal-close" id="closeDetailBtn" aria-label="إغلاق">×</button>
+      </div>
+      <div class="detail-img-box">
+        <img id="detailPreviewImg" src="" alt="" />
+      </div>
+      <div id="detailReasonBox" class="status-box"></div>
+      <div class="detail-meta-grid" id="detailMetaGrid"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="revealFileBtn" data-i18n="detail.reveal">فتح موقع الملف</button>
+        <button type="button" class="btn-danger-soft" id="deleteDetailFileBtn" data-i18n="detail.delete">حذف الصورة</button>
+        <button type="button" class="btn-secondary" id="closeDetailFooterBtn" data-i18n="detail.close">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div id="deleteConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="deleteConfirmTitle" data-i18n="del.title">تأكيد حذف الصور</h2>
+        <button type="button" class="modal-close" id="closeDeleteModalBtn" aria-label="إغلاق">×</button>
+      </div>
+      <p class="help-note" id="deleteConfirmDesc">سيتم نقل الصور المحددة إلى سلة المحذوفات في Windows، ويمكنك استعادتها منها لاحقاً إذا أردت.</p>
+      <div id="deleteConfirmFilesList" class="status-box delete-files-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-danger-solid" id="confirmDeleteBtn" data-i18n="del.confirm">تأكيد الحذف (إلى سلة المحذوفات)</button>
+        <button type="button" class="btn-secondary" id="cancelDeleteBtn" data-i18n="del.cancel">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

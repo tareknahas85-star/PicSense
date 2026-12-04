@@ -1,0 +1,47 @@
+{
+  "name": "picsense",
+  "productName": "PicSense",
+  "version": "1.0.0",
+  "description": "PicSense — فرز ذكي للصور عبر Gemini مع بقاء القرار الكامل بإيدك",
+  "main": "src/main/main.js",
+  "author": "Tarek Nahas <tareknahas@live.com>",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/tareknahas85-star/PicSense.git" },
+  "homepage": "https://github.com/tareknahas85-star/PicSense",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "test:smoke": "node scripts/smoke-test.js",
+    "build:portable": "electron-builder --win portable",
+    "build:nsis": "electron-builder --win nsis",
+    "build:win": "electron-builder --win nsis portable"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@fontsource/cairo": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.65.1"
+  },
+  "build": {
+    "appId": "com.picsense.desktop",
+    "productName": "PicSense",
+    "artifactName": "PicSense-${version}-${arch}.${ext}",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["src/**/*", "build/icon.png", "build/icon.ico", "package.json"],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "shortcutName": "PicSense"
+    },
+    "portable": { "artifactName": "PicSense-${version}-portable.${ext}" }
+  }
+}
