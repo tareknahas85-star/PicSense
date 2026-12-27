@@ -15,6 +15,7 @@
 # PicSense
 
 **فرز ذكي لصورك على كمبيوترك، والقرار دايماً إلك.**
+
 *Smart photo triage for Windows — you always make the final call.*
 
 [![CI](https://github.com/tareknahas85-star/PicSense/actions/workflows/ci.yml/badge.svg)](https://github.com/tareknahas85-star/PicSense/actions)
@@ -35,6 +36,7 @@
 | [⬇️ `PicSense-1.0.0-portable.exe`](https://github.com/tareknahas85-star/PicSense/releases/download/v1.0.0/PicSense-1.0.0-portable.exe) | بيشتغل بلا تثبيت · Runs without installing |
 
 ويندوز بس، وبدو مفتاح Gemini مجاني. كل النسخ وملف `SHA256SUMS.txt` بـ[صفحة الإصدارات](https://github.com/tareknahas85-star/PicSense/releases/latest).
+
 *Windows only, and it needs a free Gemini key. All versions and `SHA256SUMS.txt` are on the [releases page](https://github.com/tareknahas85-star/PicSense/releases/latest).*
 
 ---
