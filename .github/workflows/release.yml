@@ -1,12 +1,15 @@
 name: Release
 
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to attach the build to (the release must already exist)
+        description: Release tag to create or attach the build to
         required: true
-        default: v1.0.0
+        default: v2.0.0
 
 permissions:
   contents: write
@@ -19,17 +22,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm ci
+      - run: npm run check
       - run: npm test
       - run: npx electron-builder --win nsis portable --publish never
+      - name: Smoke test built portable exe
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist -Filter 'PicSense-*-portable.exe' | Select-Object -First 1
+          if ($exe) {
+            $env:PICSENSE_EXE = $exe.FullName
+            npm run test:smoke
+          }
       - name: Checksums
         shell: pwsh
         run: |
           Get-ChildItem dist -Filter 'PicSense-*.exe' | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content dist/SHA256SUMS.txt -Encoding ascii
           Get-Content dist/SHA256SUMS.txt
-      - name: Upload to release
+      - name: Create release (if missing) and upload assets
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "${{ inputs.tag }}" (Get-ChildItem dist -Filter 'PicSense-*.exe').FullName dist/SHA256SUMS.txt --clobber --repo "${{ github.repository }}"
+          $tag = if ("${{ inputs.tag }}") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $ver = $tag -replace '^v', ''
+          gh release view "$tag" --repo "${{ github.repository }}" 2>$null | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create "$tag" --title "PicSense $ver" --generate-notes --repo "${{ github.repository }}"
+          }
+          gh release upload "$tag" (Get-ChildItem dist -Filter 'PicSense-*.exe').FullName dist/SHA256SUMS.txt --clobber --repo "${{ github.repository }}"

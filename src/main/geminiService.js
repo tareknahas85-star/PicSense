@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { msg, normalizeLang } = require('./messages');
 
 const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_CANDIDATE_MODELS = [
@@ -23,8 +24,26 @@ class PicSenseError extends Error {
   }
 }
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function sleep(ms, signal = null) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new PicSenseError('CANCELLED', 'Cancelled'));
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (signal && onAbort) signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = signal
+      ? () => {
+          clearTimeout(timer);
+          reject(new PicSenseError('CANCELLED', 'Cancelled'));
+        }
+      : null;
+    if (signal && onAbort) {
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+  });
 }
 
 function hashApiKey(apiKey) {
@@ -43,9 +62,9 @@ function normalizeCategory(rawCategory) {
   return 'other';
 }
 
-function parseGeminiJsonText(rawText) {
+function parseGeminiJsonText(rawText, lang = 'ar') {
   if (!rawText || typeof rawText !== 'string') {
-    throw new PicSenseError('INVALID_JSON', 'لم يُرجع Gemini أي نص لتحليله.');
+    throw new PicSenseError('INVALID_JSON', msg(lang, 'emptyResponse'));
   }
 
   let cleaned = rawText.trim();
@@ -64,7 +83,7 @@ function parseGeminiJsonText(rawText) {
   try {
     parsed = JSON.parse(cleaned);
   } catch {
-    throw new PicSenseError('INVALID_JSON', 'رد Gemini لم يكن بصيغة JSON صالحة. أعد المحاولة.');
+    throw new PicSenseError('INVALID_JSON', msg(lang, 'invalidJson'));
   }
 
   const decision = parsed?.decision;
@@ -73,19 +92,19 @@ function parseGeminiJsonText(rawText) {
   const category = normalizeCategory(parsed?.category);
 
   if (!['keep', 'review'].includes(decision)) {
-    throw new PicSenseError('INVALID_JSON', 'قرار التحليل من Gemini غير مكتمل (keep/review).');
+    throw new PicSenseError('INVALID_JSON', msg(lang, 'incompleteDecision'));
   }
   if (!['high', 'medium', 'low'].includes(quality)) {
-    throw new PicSenseError('INVALID_JSON', 'تقدير الجودة من Gemini غير مكتمل (high/medium/low).');
+    throw new PicSenseError('INVALID_JSON', msg(lang, 'incompleteQuality'));
   }
   if (!reason) {
-    throw new PicSenseError('INVALID_JSON', 'لم يتضمن رد Gemini سبب القرار بالعربية.');
+    throw new PicSenseError('INVALID_JSON', msg(lang, 'incompleteReason'));
   }
 
   return { decision, reason, quality, category };
 }
 
-function mapHttpError(status, bodyText) {
+function mapHttpError(status, bodyText, lang = 'ar') {
   let apiMessage = '';
   try {
     const parsed = JSON.parse(bodyText);
@@ -102,62 +121,37 @@ function mapHttpError(status, bodyText) {
     status === 403 ||
     (status === 400 && (lower.includes('api key') || lower.includes('api_key_invalid') || lower.includes('invalid key')))
   ) {
-    return new PicSenseError(
-      'INVALID_KEY',
-      'مفتاح Gemini API غير صالح أو مرفوض. تأكد من المفتاح في الإعدادات.',
-      status,
-      shortApiMessage
-    );
+    return new PicSenseError('INVALID_KEY', msg(lang, 'invalidKey'), status, shortApiMessage);
   }
 
   if (status === 404) {
     const detail = shortApiMessage ? ` (${shortApiMessage})` : '';
-    return new PicSenseError(
-      'MODEL_NOT_FOUND',
-      `النموذج المطلوب غير متاح لهذا المفتاح (404)${detail}. جرّب تحديث المفتاح أو التحقق من Google AI Studio.`,
-      status,
-      shortApiMessage
-    );
+    return new PicSenseError('MODEL_NOT_FOUND', msg(lang, 'modelNotFound', { detail }), status, shortApiMessage);
   }
 
   if (status === 429) {
-    return new PicSenseError(
-      'RATE_LIMIT',
-      'تم تجاوز الحد المجاني لطلبات Gemini (429). انتظر قليلاً ثم أعد المحاولة.',
-      status,
-      shortApiMessage
-    );
+    return new PicSenseError('RATE_LIMIT', msg(lang, 'rateLimit'), status, shortApiMessage);
   }
 
   if (status >= 500) {
-    return new PicSenseError(
-      'SERVER_ERROR',
-      'خادم Gemini يواجه ضغطاً مؤقتاً حالياً. حاول مجدداً بعد لحظات.',
-      status,
-      shortApiMessage
-    );
+    return new PicSenseError('SERVER_ERROR', msg(lang, 'serverError'), status, shortApiMessage);
   }
 
   const detail = shortApiMessage ? `: ${shortApiMessage}` : '.';
-  return new PicSenseError(
-    'API_ERROR',
-    `تعذر إتمام التحليل من Gemini (رمز ${status})${detail}`,
-    status,
-    shortApiMessage
-  );
+  return new PicSenseError('API_ERROR', msg(lang, 'apiError', { status, detail }), status, shortApiMessage);
 }
 
 function isNetworkFailure(err) {
   if (!err) return false;
   if (err.name === 'AbortError' || err.name === 'TimeoutError') return true;
-  const msg = String(err.message || '').toLowerCase();
+  const msgText = String(err.message || '').toLowerCase();
   const code = String(err.cause?.code || err.code || '').toUpperCase();
   return (
-    msg.includes('fetch failed') ||
-    msg.includes('network') ||
-    msg.includes('enotfound') ||
-    msg.includes('econnrefused') ||
-    msg.includes('etimedout') ||
+    msgText.includes('fetch failed') ||
+    msgText.includes('network') ||
+    msgText.includes('enotfound') ||
+    msgText.includes('econnrefused') ||
+    msgText.includes('etimedout') ||
     ['ENOTFOUND', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'UND_ERR_CONNECT_TIMEOUT'].includes(code)
   );
 }
@@ -222,15 +216,27 @@ function buildGenerationConfig(model, { forJson = true, includeThinking = true }
   return config;
 }
 
+function combineSignals(timeoutMs, externalSignal) {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  if (!externalSignal) return timeoutSignal;
+  if (typeof AbortSignal.any === 'function') {
+    return AbortSignal.any([timeoutSignal, externalSignal]);
+  }
+  return externalSignal;
+}
+
 async function callGeminiWithRetry(
   url,
   apiKey,
   payload,
-  { maxRetries = 3, timeoutMs = 45000, fetchFn = fetch } = {}
+  { maxRetries = 3, timeoutMs = 45000, fetchFn = fetch, signal = null, lang = 'ar' } = {}
 ) {
   let attempt = 0;
 
   while (true) {
+    if (signal?.aborted) {
+      throw new PicSenseError('CANCELLED', msg(lang, 'cancelled'));
+    }
     attempt += 1;
     let res;
     try {
@@ -241,20 +247,20 @@ async function callGeminiWithRetry(
           'x-goog-api-key': apiKey
         },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(timeoutMs)
+        signal: combineSignals(timeoutMs, signal)
       });
     } catch (err) {
+      if (signal?.aborted) {
+        throw new PicSenseError('CANCELLED', msg(lang, 'cancelled'));
+      }
       if (isNetworkFailure(err)) {
         if (attempt <= 2) {
-          await sleep(1200 * attempt);
+          await sleep(1200 * attempt, signal);
           continue;
         }
-        throw new PicSenseError(
-          'NETWORK_ERROR',
-          'تعذر الاتصال بخدمة Gemini. تحقق من اتصال الإنترنت أو الـVPN وحاول مجدداً.'
-        );
+        throw new PicSenseError('NETWORK_ERROR', msg(lang, 'networkError'));
       }
-      throw new PicSenseError('API_ERROR', err.message || 'خطأ غير متوقع أثناء الاتصال بـ Gemini.');
+      throw new PicSenseError('API_ERROR', err.message || msg(lang, 'unexpectedGemini'));
     }
 
     if (res.ok) {
@@ -264,32 +270,32 @@ async function callGeminiWithRetry(
     const bodyText = await res.text().catch(() => '');
 
     if (res.status === 429 && attempt <= maxRetries) {
-      const retryAfterSec = Number(res.headers.get('retry-after'));
+      const retryAfterSec = Number(res.headers?.get?.('retry-after'));
       const baseDelay = Number.isFinite(retryAfterSec) && retryAfterSec > 0
         ? Math.min(retryAfterSec * 1000, 20000)
         : Math.min(2500 * Math.pow(2, attempt - 1), 16000);
       const jitter = Math.floor(Math.random() * 600);
-      await sleep(baseDelay + jitter);
+      await sleep(baseDelay + jitter, signal);
       continue;
     }
 
     if (res.status >= 500 && attempt <= 2) {
-      await sleep(1500 * attempt);
+      await sleep(1500 * attempt, signal);
       continue;
     }
 
-    throw mapHttpError(res.status, bodyText);
+    throw mapHttpError(res.status, bodyText, lang);
   }
 }
 
-async function listAvailableGenerateModels(apiKey, { fetchFn = fetch, baseUrl = GEMINI_BASE_URL, timeoutMs = 15000 } = {}) {
+async function listAvailableGenerateModels(apiKey, { fetchFn = fetch, baseUrl = GEMINI_BASE_URL, timeoutMs = 15000, signal = null } = {}) {
   try {
     const res = await fetchFn(baseUrl, {
       method: 'GET',
       headers: {
         'x-goog-api-key': apiKey
       },
-      signal: AbortSignal.timeout(timeoutMs)
+      signal: combineSignals(timeoutMs, signal)
     });
     if (!res.ok) return [];
     const data = await res.json();
@@ -318,16 +324,18 @@ async function callModelWithThinkingFallback({
   buildPayload,
   retryOpts,
   fetchFn,
-  baseUrl
+  baseUrl,
+  signal,
+  lang
 }) {
   const endpoint = `${baseUrl}/${model}:generateContent`;
   try {
     const payload = buildPayload(model, true);
-    return await callGeminiWithRetry(endpoint, apiKey, payload, { ...retryOpts, fetchFn });
+    return await callGeminiWithRetry(endpoint, apiKey, payload, { ...retryOpts, fetchFn, signal, lang });
   } catch (err) {
     if (isThinkingConfigError(err)) {
       const fallbackPayload = buildPayload(model, false);
-      return await callGeminiWithRetry(endpoint, apiKey, fallbackPayload, { ...retryOpts, fetchFn });
+      return await callGeminiWithRetry(endpoint, apiKey, fallbackPayload, { ...retryOpts, fetchFn, signal, lang });
     }
     throw err;
   }
@@ -335,21 +343,28 @@ async function callModelWithThinkingFallback({
 
 async function executeWithModelFallback({
   apiKey,
+  preferredModel = '',
   buildPayload,
   retryOpts,
   fetchFn = fetch,
   baseUrl = GEMINI_BASE_URL,
-  useCache = true
+  useCache = true,
+  signal = null,
+  lang = 'ar'
 }) {
   const keyHash = hashApiKey(apiKey);
   const cachedModel = useCache ? resolvedModelByKeyHash.get(keyHash) : null;
+  const cleanPreferred = typeof preferredModel === 'string' && preferredModel.trim() ? preferredModel.trim() : null;
   const initialCandidates = Array.from(
-    new Set([cachedModel, ...GEMINI_CANDIDATE_MODELS].filter(Boolean))
+    new Set([cleanPreferred, cachedModel, ...GEMINI_CANDIDATE_MODELS].filter(Boolean))
   );
   const tried = new Set();
   let lastNotFoundError = null;
 
   for (const model of initialCandidates) {
+    if (signal?.aborted) {
+      throw new PicSenseError('CANCELLED', msg(lang, 'cancelled'));
+    }
     tried.add(model);
     try {
       const data = await callModelWithThinkingFallback({
@@ -358,9 +373,11 @@ async function executeWithModelFallback({
         buildPayload,
         retryOpts,
         fetchFn,
-        baseUrl
+        baseUrl,
+        signal,
+        lang
       });
-      if (useCache) {
+      if (useCache && !cleanPreferred) {
         resolvedModelByKeyHash.set(keyHash, model);
       }
       return { data, model };
@@ -376,9 +393,11 @@ async function executeWithModelFallback({
     }
   }
 
-  // All known candidates returned 404 — discover active generateContent models on this key
-  const discovered = await listAvailableGenerateModels(apiKey, { fetchFn, baseUrl });
+  const discovered = await listAvailableGenerateModels(apiKey, { fetchFn, baseUrl, signal });
   for (const model of discovered) {
+    if (signal?.aborted) {
+      throw new PicSenseError('CANCELLED', msg(lang, 'cancelled'));
+    }
     if (tried.has(model)) continue;
     tried.add(model);
     try {
@@ -388,9 +407,11 @@ async function executeWithModelFallback({
         buildPayload,
         retryOpts,
         fetchFn,
-        baseUrl
+        baseUrl,
+        signal,
+        lang
       });
-      if (useCache) {
+      if (useCache && !cleanPreferred) {
         resolvedModelByKeyHash.set(keyHash, model);
       }
       return { data, model };
@@ -403,10 +424,7 @@ async function executeWithModelFallback({
     }
   }
 
-  throw lastNotFoundError || new PicSenseError(
-    'MODEL_NOT_FOUND',
-    'لم يتم العثور على نموذج Gemini متاح لهذا المفتاح (404).'
-  );
+  throw lastNotFoundError || new PicSenseError('MODEL_NOT_FOUND', msg(lang, 'modelNotFound', { detail: '' }));
 }
 
 function extractTextFromCandidate(candidate) {
@@ -422,15 +440,23 @@ function extractTextFromCandidate(candidate) {
   return parts.find((p) => typeof p?.text === 'string')?.text || '';
 }
 
-async function analyzeImageWithGemini({ apiKey, base64Data, mimeType, lang = 'ar', _fetch, _baseUrl, _useCache }) {
+async function analyzeImageWithGemini({
+  apiKey,
+  base64Data,
+  mimeType,
+  lang = 'ar',
+  preferredModel = '',
+  signal = null,
+  _fetch,
+  _baseUrl,
+  _useCache
+}) {
+  const resolvedLang = normalizeLang(lang);
   if (!apiKey || !apiKey.trim()) {
-    throw new PicSenseError(
-      'MISSING_KEY',
-      'لم يتم إعداد مفتاح Gemini API بعد. افتح الإعدادات لإضافة المفتاح المجاني.'
-    );
+    throw new PicSenseError('MISSING_KEY', msg(resolvedLang, 'missingKeyShort'));
   }
 
-  const prompt = lang === 'en'
+  const prompt = resolvedLang === 'en'
     ? [
         'You are a smart photo triage assistant inside the "PicSense" app.',
         'Analyze this photo and suggest:',
@@ -452,6 +478,7 @@ async function analyzeImageWithGemini({ apiKey, base64Data, mimeType, lang = 'ar
 
   const { data, model } = await executeWithModelFallback({
     apiKey: apiKey.trim(),
+    preferredModel,
     buildPayload: (modelName, includeThinking) => ({
       contents: [
         {
@@ -471,20 +498,22 @@ async function analyzeImageWithGemini({ apiKey, base64Data, mimeType, lang = 'ar
     retryOpts: { maxRetries: 3, timeoutMs: 45000 },
     fetchFn: _fetch || fetch,
     baseUrl: _baseUrl || GEMINI_BASE_URL,
-    useCache: _useCache !== false
+    useCache: _useCache !== false,
+    signal,
+    lang: resolvedLang
   });
 
   const candidate = data?.candidates?.[0];
   if (!candidate) {
     const blockReason = data?.promptFeedback?.blockReason;
     if (blockReason) {
-      throw new PicSenseError('API_ERROR', `تعذر تحليل هذه الصورة بسبب قيود المحتوى (${blockReason}).`);
+      throw new PicSenseError('API_ERROR', msg(resolvedLang, 'contentBlocked', { reason: blockReason }));
     }
-    throw new PicSenseError('INVALID_JSON', 'لم يرد أي مرشح تحليل من Gemini.');
+    throw new PicSenseError('INVALID_JSON', msg(resolvedLang, 'noCandidate'));
   }
 
   const textPart = extractTextFromCandidate(candidate);
-  const parsed = parseGeminiJsonText(textPart);
+  const parsed = parseGeminiJsonText(textPart, resolvedLang);
 
   return {
     ...parsed,
@@ -492,28 +521,32 @@ async function analyzeImageWithGemini({ apiKey, base64Data, mimeType, lang = 'ar
   };
 }
 
-async function testApiKeyWithGemini(rawKey, { _fetch, _baseUrl, _useCache } = {}) {
+async function testApiKeyWithGemini(rawKey, { lang = 'ar', preferredModel = '', _fetch, _baseUrl, _useCache } = {}) {
+  const resolvedLang = normalizeLang(lang);
   const apiKey = typeof rawKey === 'string' ? rawKey.trim() : '';
   if (!apiKey) {
-    throw new PicSenseError('MISSING_KEY', 'أدخل مفتاح Gemini API أولاً للاختبار.');
+    throw new PicSenseError('MISSING_KEY', msg(resolvedLang, 'keyEnterFirst'));
   }
 
+  const promptText = resolvedLang === 'en' ? 'Reply with the single word Ready.' : 'أجب بكلمة جاهز فقط.';
   const { model } = await executeWithModelFallback({
     apiKey,
+    preferredModel,
     buildPayload: (modelName, includeThinking) => ({
-      contents: [{ parts: [{ text: 'أجب بكلمة جاهز فقط.' }] }],
+      contents: [{ parts: [{ text: promptText }] }],
       generationConfig: buildGenerationConfig(modelName, { forJson: false, includeThinking })
     }),
     retryOpts: { maxRetries: 1, timeoutMs: 20000 },
     fetchFn: _fetch || fetch,
     baseUrl: _baseUrl || GEMINI_BASE_URL,
-    useCache: _useCache !== false
+    useCache: _useCache !== false,
+    lang: resolvedLang
   });
 
   return {
     ok: true,
     model,
-    message: `تم التحقق من المفتاح بنجاح — الاتصال بـ Gemini (${model}) جاهز.`
+    message: msg(resolvedLang, 'keyTestOk', { model })
   };
 }
 

@@ -2,20 +2,111 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const sharp = require('sharp');
+const { msg } = require('./messages');
 
 // Disable libvips file cache so Windows never keeps file handles open when moving photos to Recycle Bin
 sharp.cache(false);
 
-const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+const ALLOWED_EXTENSIONS = new Set([
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.webp',
+  '.avif',
+  '.gif',
+  '.tiff',
+  '.tif',
+  '.bmp'
+]);
+
 const MAX_DIMENSION = 1024;
 const CARD_THUMB_SIZE = 480;
 const HISTORY_THUMB_SIZE = 320;
-const DETAIL_PREVIEW_SIZE = 1280;
+const DETAIL_PREVIEW_SIZE = 1440;
+
+const SENSITIVITY_PRESETS = {
+  strict: { maxHamming: 3, maxArDiff: 0.15, maxColorDiff: 18 },
+  balanced: { maxHamming: 6, maxArDiff: 0.25, maxColorDiff: 28 },
+  loose: { maxHamming: 10, maxArDiff: 0.35, maxColorDiff: 40 }
+};
 
 function isSupportedImagePath(filePath) {
   if (!filePath || typeof filePath !== 'string') return false;
   const ext = path.extname(filePath).toLowerCase();
   return ALLOWED_EXTENSIONS.has(ext);
+}
+
+function collectImagePaths(inputPaths, { maxFiles = 2000, maxDepth = 8 } = {}) {
+  const result = [];
+  const seen = new Set();
+
+  function addFile(filePath) {
+    if (result.length >= maxFiles) return;
+    if (!isSupportedImagePath(filePath)) return;
+    const resolved = path.resolve(filePath);
+    const key = resolved.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    result.push(resolved);
+  }
+
+  function walk(target, depth) {
+    if (result.length >= maxFiles || depth > maxDepth) return;
+    let stat;
+    try {
+      stat = fs.statSync(target);
+    } catch {
+      return;
+    }
+    if (stat.isFile()) {
+      addFile(target);
+      return;
+    }
+    if (stat.isDirectory()) {
+      let entries;
+      try {
+        entries = fs.readdirSync(target, { withFileTypes: true });
+      } catch {
+        return;
+      }
+      for (const entry of entries) {
+        if (result.length >= maxFiles) break;
+        if (entry.name.startsWith('.')) continue;
+        const full = path.join(target, entry.name);
+        if (entry.isDirectory()) {
+          walk(full, depth + 1);
+        } else if (entry.isFile()) {
+          addFile(full);
+        }
+      }
+    }
+  }
+
+  if (Array.isArray(inputPaths)) {
+    for (const p of inputPaths) {
+      if (typeof p === 'string' && p.trim()) {
+        // Keep non-supported files in the top-level list if passed directly so caller can report rejection
+        let isDir = false;
+        try {
+          isDir = fs.statSync(p).isDirectory();
+        } catch {
+          isDir = false;
+        }
+        if (isDir) {
+          walk(p, 0);
+        } else {
+          const resolved = path.resolve(p);
+          const key = resolved.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            result.push(resolved);
+          }
+        }
+      }
+    }
+  }
+
+  return result;
 }
 
 async function computeImageFingerprints(filePath, existingBuffer = null) {
@@ -88,12 +179,27 @@ function rgbDistance(rgbA, rgbB) {
   ) / 3;
 }
 
-async function findDuplicateGroups(items) {
+function areSimilarPair(a, b, preset) {
+  if (!a.dHash || !b.dHash) return false;
+  const dist = hammingHex(a.dHash, b.dHash);
+  if (dist > preset.maxHamming) return false;
+  const arA = a.originalWidth && a.originalHeight ? a.originalWidth / a.originalHeight : null;
+  const arB = b.originalWidth && b.originalHeight ? b.originalWidth / b.originalHeight : null;
+  const arDiff = arA && arB ? Math.abs(arA - arB) : 0;
+  if (arDiff > preset.maxArDiff) return false;
+  const colorDiff = rgbDistance(a.avgRgb, b.avgRgb);
+  return colorDiff <= preset.maxColorDiff;
+}
+
+async function findDuplicateGroups(items, { sensitivity = 'balanced' } = {}) {
   if (!Array.isArray(items) || items.length === 0) {
-    return { groups: [], metaById: new Map(), duplicateCount: 0 };
+    return { groups: [], metaById: new Map(), duplicateCount: 0, newlyComputed: [] };
   }
 
+  const preset = SENSITIVITY_PRESETS[sensitivity] || SENSITIVITY_PRESETS.balanced;
   const enriched = [];
+  const newlyComputed = [];
+
   for (const item of items) {
     if (!item || !item.id) continue;
     let { fileHash, dHash, avgRgb } = item;
@@ -103,6 +209,7 @@ async function findDuplicateGroups(items) {
         fileHash = fp.fileHash;
         dHash = fp.dHash;
         avgRgb = fp.avgRgb;
+        newlyComputed.push({ id: item.id, fileHash, dHash, avgRgb });
       } catch {
         // Ignore unreadable files
       }
@@ -116,6 +223,15 @@ async function findDuplicateGroups(items) {
   }
 
   const n = enriched.length;
+  // First group byte-identical files using SHA-256 hash buckets (O(n))
+  const exactBuckets = new Map();
+  for (let i = 0; i < n; i += 1) {
+    const h = enriched[i].fileHash;
+    if (!h) continue;
+    if (!exactBuckets.has(h)) exactBuckets.set(h, []);
+    exactBuckets.get(h).push(i);
+  }
+
   const parent = Array.from({ length: n }, (_, idx) => idx);
   const find = (x) => {
     while (parent[x] !== x) {
@@ -130,27 +246,49 @@ async function findDuplicateGroups(items) {
     if (ra !== rb) parent[rb] = ra;
   };
 
-  for (let i = 0; i < n; i += 1) {
-    for (let j = i + 1; j < n; j += 1) {
-      const a = enriched[i];
-      const b = enriched[j];
-
-      if (a.fileHash && b.fileHash && a.fileHash === b.fileHash) {
-        union(i, j);
-        continue;
+  const exactDupFlags = new Array(n).fill(false);
+  for (const idxs of exactBuckets.values()) {
+    if (idxs.length > 1) {
+      for (let k = 0; k < idxs.length; k += 1) {
+        exactDupFlags[idxs[k]] = true;
+        if (k > 0) union(idxs[0], idxs[k]);
       }
+    }
+  }
 
-      if (a.dHash && b.dHash) {
-        const dist = hammingHex(a.dHash, b.dHash);
-        if (dist <= 6) {
-          const arA = a.originalWidth && a.originalHeight ? a.originalWidth / a.originalHeight : null;
-          const arB = b.originalWidth && b.originalHeight ? b.originalWidth / b.originalHeight : null;
-          const arDiff = arA && arB ? Math.abs(arA - arB) : 0;
-          const colorDiff = rgbDistance(a.avgRgb, b.avgRgb);
-          if (arDiff <= 0.25 && colorDiff <= 28) {
-            union(i, j);
-          }
-        }
+  // Perceptual similarity clustering using representative guards to avoid runaway single-link chaining
+  const clusterReps = new Map();
+  for (let i = 0; i < n; i += 1) {
+    const root = find(i);
+    if (!clusterReps.has(root)) clusterReps.set(root, i);
+  }
+
+  const uniqueIndices = [];
+  const seenExact = new Set();
+  for (let i = 0; i < n; i += 1) {
+    const h = enriched[i].fileHash;
+    if (h) {
+      if (seenExact.has(h)) continue;
+      seenExact.add(h);
+    }
+    uniqueIndices.push(i);
+  }
+
+  for (let aIdx = 0; aIdx < uniqueIndices.length; aIdx += 1) {
+    const i = uniqueIndices[aIdx];
+    const a = enriched[i];
+    if (!a.dHash) continue;
+    for (let bIdx = aIdx + 1; bIdx < uniqueIndices.length; bIdx += 1) {
+      const j = uniqueIndices[bIdx];
+      const b = enriched[j];
+      if (!b.dHash) continue;
+      const ri = find(i);
+      const rj = find(j);
+      if (ri === rj) continue;
+      const repA = enriched[clusterReps.get(ri)];
+      const repB = enriched[clusterReps.get(rj)];
+      if (areSimilarPair(a, b, preset) && areSimilarPair(repA, repB, preset)) {
+        union(ri, rj);
       }
     }
   }
@@ -159,7 +297,7 @@ async function findDuplicateGroups(items) {
   for (let i = 0; i < n; i += 1) {
     const root = find(i);
     if (!clusters.has(root)) clusters.set(root, []);
-    clusters.get(root).push(enriched[i]);
+    clusters.get(root).push({ item: enriched[i], isExact: exactDupFlags[i] });
   }
 
   const qualityRank = { high: 3, medium: 2, low: 1 };
@@ -176,7 +314,9 @@ async function findDuplicateGroups(items) {
       isDuplicate: false,
       dupGroupId: null,
       dupType: null,
-      dupRecommendedKeep: false
+      dupIsExactCopy: false,
+      dupRecommendedKeep: false,
+      dupDistance: null
     });
   }
 
@@ -184,34 +324,42 @@ async function findDuplicateGroups(items) {
     if (cluster.length < 2) continue;
     groupNumber += 1;
 
-    const firstHash = cluster[0].fileHash;
-    const isExactGroup = Boolean(firstHash) && cluster.every((c) => c.fileHash === firstHash);
-    const dupType = isExactGroup ? 'exact' : 'similar';
+    const firstHash = cluster[0].item.fileHash;
+    const isExactGroup = Boolean(firstHash) && cluster.every((c) => c.item.fileHash === firstHash);
+    const hasMixedExact = !isExactGroup && cluster.some((c) => c.isExact);
+    const dupType = isExactGroup ? 'exact' : hasMixedExact ? 'mixed' : 'similar';
 
     const sorted = cluster.slice().sort((a, b) => {
-      const qa = qualityRank[a.quality] || 0;
-      const qb = qualityRank[b.quality] || 0;
+      const qa = qualityRank[a.item.quality] || 0;
+      const qb = qualityRank[b.item.quality] || 0;
       if (qb !== qa) return qb - qa;
-      const areaA = (a.originalWidth || 0) * (a.originalHeight || 0);
-      const areaB = (b.originalWidth || 0) * (b.originalHeight || 0);
+      const areaA = (a.item.originalWidth || 0) * (a.item.originalHeight || 0);
+      const areaB = (b.item.originalWidth || 0) * (b.item.originalHeight || 0);
       if (areaB !== areaA) return areaB - areaA;
-      const sizeA = a.fileSize || 0;
-      const sizeB = b.fileSize || 0;
+      const sizeA = a.item.fileSize || 0;
+      const sizeB = b.item.fileSize || 0;
       if (sizeB !== sizeA) return sizeB - sizeA;
-      return new Date(a.addedAt || 0).getTime() - new Date(b.addedAt || 0).getTime();
+      return new Date(a.item.addedAt || 0).getTime() - new Date(b.item.addedAt || 0).getTime();
     });
 
-    const keepId = sorted[0].id;
+    const keepItem = sorted[0].item;
+    const keepId = keepItem.id;
     duplicateCount += cluster.length;
 
     groups.push({
       groupId: groupNumber,
       dupType,
       keepId,
-      itemIds: sorted.map((c) => c.id)
+      itemIds: sorted.map((c) => c.item.id)
     });
 
-    for (const c of cluster) {
+    for (const entry of cluster) {
+      const c = entry.item;
+      const dist = c.id === keepId
+        ? 0
+        : c.fileHash && keepItem.fileHash && c.fileHash === keepItem.fileHash
+          ? 0
+          : hammingHex(c.dHash, keepItem.dHash);
       metaById.set(c.id, {
         fileHash: c.fileHash,
         dHash: c.dHash,
@@ -219,12 +367,14 @@ async function findDuplicateGroups(items) {
         isDuplicate: true,
         dupGroupId: groupNumber,
         dupType,
-        dupRecommendedKeep: c.id === keepId
+        dupIsExactCopy: entry.isExact,
+        dupRecommendedKeep: c.id === keepId,
+        dupDistance: dist
       });
     }
   }
 
-  return { groups, metaById, duplicateCount };
+  return { groups, metaById, duplicateCount, newlyComputed };
 }
 
 async function createThumbDataUrl(input, maxSize = CARD_THUMB_SIZE, quality = 78) {
@@ -235,26 +385,26 @@ async function createThumbDataUrl(input, maxSize = CARD_THUMB_SIZE, quality = 78
       fit: 'inside',
       withoutEnlargement: true
     })
-    .flatten({ background: { r: 237, g: 235, b: 228 } })
+    .flatten({ background: { r: 237, g: 242, b: 247 } })
     .jpeg({ quality, mozjpeg: false })
     .toBuffer();
   return `data:image/jpeg;base64,${buf.toString('base64')}`;
 }
 
-async function inspectAndThumb(filePath) {
+async function inspectAndThumb(filePath, { lang = 'ar' } = {}) {
   if (!isSupportedImagePath(filePath)) {
-    throw new Error('صيغة الملف غير مدعومة. الصيغ المدعومة هي JPG وPNG وWEBP فقط.');
+    throw new Error(msg(lang, 'unsupportedFormat'));
   }
 
   let stat;
   try {
     stat = fs.statSync(filePath);
   } catch {
-    throw new Error('تعذر العثور على ملف الصورة على الجهاز.');
+    throw new Error(msg(lang, 'fileNotFound'));
   }
 
   if (!stat.isFile()) {
-    throw new Error('المسار المحدد ليس ملف صورة صالح.');
+    throw new Error(msg(lang, 'notAFile'));
   }
 
   let originalWidth = null;
@@ -277,11 +427,11 @@ async function inspectAndThumb(filePath) {
     dHash = fp.dHash;
     avgRgb = fp.avgRgb;
   } catch {
-    throw new Error('تعذر قراءة ملف الصورة. قد يكون الملف تالفاً أو غير صالح.');
+    throw new Error(msg(lang, 'unreadableImage'));
   }
 
   return {
-    filePath,
+    filePath: path.resolve(filePath),
     fileName: path.basename(filePath),
     fileSize: stat.size,
     originalWidth,
@@ -294,20 +444,20 @@ async function inspectAndThumb(filePath) {
   };
 }
 
-async function prepareImageForGemini(filePath) {
+async function prepareImageForGemini(filePath, { lang = 'ar' } = {}) {
   if (!isSupportedImagePath(filePath)) {
-    throw new Error('صيغة الملف غير مدعومة. الصيغ المدعومة هي JPG وPNG وWEBP فقط.');
+    throw new Error(msg(lang, 'unsupportedFormat'));
   }
 
   let stat;
   try {
     stat = fs.statSync(filePath);
   } catch {
-    throw new Error('تعذر العثور على ملف الصورة على الجهاز.');
+    throw new Error(msg(lang, 'fileNotFound'));
   }
 
   if (!stat.isFile()) {
-    throw new Error('المسار المحدد ليس ملف صورة صالح.');
+    throw new Error(msg(lang, 'notAFile'));
   }
 
   const fileBuffer = await fs.promises.readFile(filePath);
@@ -318,14 +468,14 @@ async function prepareImageForGemini(filePath) {
       fit: 'inside',
       withoutEnlargement: true
     })
-    .flatten({ background: { r: 248, g: 247, b: 243 } })
+    .flatten({ background: { r: 244, g: 247, b: 251 } })
     .jpeg({ quality: 84, mozjpeg: false })
     .toBuffer();
 
   const resizedMeta = await sharp(resizedBuffer).metadata();
 
   return {
-    filePath,
+    filePath: path.resolve(filePath),
     fileName: path.basename(filePath),
     fileSize: stat.size,
     originalWidth: meta.width || null,
@@ -351,8 +501,11 @@ async function getDetailPreview(filePath) {
 module.exports = {
   ALLOWED_EXTENSIONS,
   MAX_DIMENSION,
+  SENSITIVITY_PRESETS,
   isSupportedImagePath,
+  collectImagePaths,
   computeImageFingerprints,
+  hammingHex,
   findDuplicateGroups,
   inspectAndThumb,
   prepareImageForGemini,

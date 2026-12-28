@@ -1,7 +1,7 @@
 {
   "name": "picsense",
   "productName": "PicSense",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "PicSense — فرز ذكي للصور عبر Gemini مع بقاء القرار الكامل بإيدك",
   "main": "src/main/main.js",
   "author": "Tarek Nahas <tareknahas@live.com>",
@@ -10,11 +10,13 @@
   "homepage": "https://github.com/tareknahas85-star/PicSense",
   "scripts": {
     "start": "electron .",
+    "check": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>{const p=path.join(d,e.name);return e.isDirectory()?walk(p):e.name.endsWith('.js')?[p]:[]});for(const f of [...walk('src'),...walk('test'),'scripts/smoke-test.js']){cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'})}\"",
     "test": "node --test test/*.test.js",
     "test:smoke": "node scripts/smoke-test.js",
     "build:portable": "electron-builder --win portable",
     "build:nsis": "electron-builder --win nsis",
-    "build:win": "electron-builder --win nsis portable"
+    "build:win": "electron-builder --win nsis portable",
+    "build:linux": "electron-builder --linux AppImage"
   },
   "dependencies": {
     "sharp": "^0.35.6"
@@ -31,10 +33,15 @@
     "productName": "PicSense",
     "artifactName": "PicSense-${version}-${arch}.${ext}",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["src/**/*", "build/icon.png", "build/icon.ico", "package.json"],
+    "files": ["src/**/*", "build/icon.png", "build/icon.ico", "LICENSE", "package.json"],
     "win": {
       "icon": "build/icon.ico",
       "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }]
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Graphics",
+      "target": [{ "target": "AppImage", "arch": ["x64"] }]
     },
     "nsis": {
       "oneClick": false,
