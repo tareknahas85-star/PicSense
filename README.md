@@ -32,8 +32,8 @@
 
 | الملف · File | لمين · Best for |
 |---|---|
-| [⬇️ `PicSense-1.0.0-x64.exe`](https://github.com/tareknahas85-star/PicSense/releases/download/v1.0.0/PicSense-1.0.0-x64.exe) | تثبيت عادي · Normal install |
-| [⬇️ `PicSense-1.0.0-portable.exe`](https://github.com/tareknahas85-star/PicSense/releases/download/v1.0.0/PicSense-1.0.0-portable.exe) | بيشتغل بلا تثبيت · Runs without installing |
+| [⬇️ `PicSense-2.0.1-x64.exe`](https://github.com/tareknahas85-star/PicSense/releases/download/v2.0.1/PicSense-2.0.1-x64.exe) | تثبيت عادي · Normal install |
+| [⬇️ `PicSense-2.0.1-portable.exe`](https://github.com/tareknahas85-star/PicSense/releases/download/v2.0.1/PicSense-2.0.1-portable.exe) | بيشتغل بلا تثبيت · Runs without installing |
 
 ويندوز بس، وبدو مفتاح Gemini مجاني. كل النسخ وملف `SHA256SUMS.txt` بـ[صفحة الإصدارات](https://github.com/tareknahas85-star/PicSense/releases/latest).
 
