@@ -155,7 +155,7 @@ html, body {
   cursor: pointer;
   font-family: inherit;
 }
-.brand-icon { width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px; overflow: hidden; }
+.brand-icon { width: 34px; height: 34px; flex-shrink: 0; }
 .brand-icon svg { width: 100%; height: 100%; display: block; }
 .brand-titles { text-align: start; line-height: 1.15; }
 .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; display: block; }
@@ -503,7 +503,7 @@ html, body {
   box-shadow: var(--shadow-sm);
 }
 .welcome-icon {
-  width: 64px; height: 64px; border-radius: 18px; overflow: hidden;
+  width: 64px; height: 64px; border-radius: 27%;
   box-shadow: 0 8px 24px rgba(0, 180, 216, 0.22);
 }
 .welcome-icon svg { width: 100%; height: 100%; display: block; }
@@ -1003,7 +1003,7 @@ html, body {
 .about-hero::after {
   content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 3px; background: var(--brand-gradient);
 }
-.about-logo { width: 52px; height: 52px; border-radius: 14px; overflow: hidden; flex-shrink: 0; }
+.about-logo { width: 52px; height: 52px; flex-shrink: 0; }
 .about-logo svg { width: 100%; height: 100%; display: block; }
 .about-app-name { margin: 0 0 2px; font-size: 19px; font-weight: 800; }
 .about-app-sub { margin: 0; font-size: 12.5px; color: var(--muted); }
