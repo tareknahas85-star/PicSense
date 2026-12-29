@@ -21,10 +21,10 @@ function check(name, ok, detail = '') {
 async function makeImages() {
   const grad = (w, h, r, g, b) =>
     sharp({ create: { width: w, height: h, channels: 3, background: { r, g, b } } });
-  // a: striped so dHash is meaningful
+  // a: varied shapes, like a real photo. Flat stripes give an unstable dHash after resizing.
   const stripes = Buffer.alloc(200 * 150 * 3);
   for (let y = 0; y < 150; y += 1) for (let x = 0; x < 200; x += 1) {
-    const o = (y * 200 + x) * 3; const v = x < 100 ? 30 : 220;
+    const o = (y * 200 + x) * 3; const v = Math.round(125 + 60 * Math.sin(x / 23 + y / 31) + 50 * Math.cos(y / 17 - x / 41));
     stripes[o] = v; stripes[o + 1] = v / 2; stripes[o + 2] = 100;
   }
   const base = sharp(stripes, { raw: { width: 200, height: 150, channels: 3 } });
@@ -33,6 +33,7 @@ async function makeImages() {
   await base.clone().resize(100, 75).jpeg({ quality: 80 }).toFile(path.join(photos, 'a_small.jpg'));
   await grad(120, 90, 200, 30, 30).png().toFile(path.join(photos, 'red.png'));
   await grad(120, 90, 20, 160, 60).webp().toFile(path.join(photos, 'green.webp'));
+  await grad(120, 90, 90, 90, 200).png().toFile(path.join(photos, 'nokey.png'));
   fs.writeFileSync(path.join(photos, 'broken.jpg'), 'not an image at all');
   fs.writeFileSync(path.join(photos, 'notes.txt'), 'hello');
 }
@@ -84,8 +85,9 @@ function startFakeGemini() {
   const info = await win.evaluate(() => window.picsenseAPI.getAppInfo());
   check('app info returned', info.name === 'PicSense' && !!info.version, info.version);
 
-  // Without a key, ingest must report missing key (no crash, no analysis)
-  const noKey = await win.evaluate((p) => window.picsenseAPI.ingestFiles([p]), path.join(photos, 'red.png'));
+  // Without a key, ingest must report missing key (no crash, no analysis).
+  // Uses its own photo: the app skips a path that is already in the session.
+  const noKey = await win.evaluate((p) => window.picsenseAPI.ingestFiles([p]), path.join(photos, 'nokey.png'));
   check('ingest without key flags missingKey', noKey.missingKey === true && noKey.accepted.length === 1);
 
   // Save + test key

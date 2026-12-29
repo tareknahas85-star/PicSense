@@ -931,6 +931,9 @@ html, body {
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
+.segmented.two {
+  grid-template-columns: repeat(2, 1fr);
+}
 .seg-btn {
   padding: 8px 10px;
   border-radius: 9px;

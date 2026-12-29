@@ -27,14 +27,14 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npx electron-builder --win nsis portable --publish never
-      - name: Smoke test built portable exe
+      - name: Smoke test built app
         shell: pwsh
+        # The portable exe is a self-extracting wrapper the test cannot attach to,
+        # so test the same app from the unpacked build.
+        timeout-minutes: 5
         run: |
-          $exe = Get-ChildItem dist -Filter 'PicSense-*-portable.exe' | Select-Object -First 1
-          if ($exe) {
-            $env:PICSENSE_EXE = $exe.FullName
-            npm run test:smoke
-          }
+          $env:PICSENSE_EXE = (Get-Item dist/win-unpacked/PicSense.exe -ErrorAction Stop).FullName
+          npm run test:smoke
       - name: Checksums
         shell: pwsh
         run: |

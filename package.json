@@ -1,12 +1,15 @@
 {
   "name": "picsense",
   "productName": "PicSense",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "PicSense — فرز ذكي للصور عبر Gemini مع بقاء القرار الكامل بإيدك",
   "main": "src/main/main.js",
   "author": "Tarek Nahas <tareknahas@live.com>",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/tareknahas85-star/PicSense.git" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tareknahas85-star/PicSense.git"
+  },
   "homepage": "https://github.com/tareknahas85-star/PicSense",
   "scripts": {
     "start": "electron .",
@@ -32,16 +35,45 @@
     "appId": "com.picsense.desktop",
     "productName": "PicSense",
     "artifactName": "PicSense-${version}-${arch}.${ext}",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["src/**/*", "build/icon.png", "build/icon.ico", "LICENSE", "package.json"],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "build/icon.ico",
+      "LICENSE",
+      "package.json"
+    ],
     "win": {
       "icon": "build/icon.ico",
-      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }]
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
     },
     "linux": {
       "icon": "build/icon.png",
       "category": "Graphics",
-      "target": [{ "target": "AppImage", "arch": ["x64"] }]
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -49,6 +81,8 @@
       "perMachine": false,
       "shortcutName": "PicSense"
     },
-    "portable": { "artifactName": "PicSense-${version}-portable.${ext}" }
+    "portable": {
+      "artifactName": "PicSense-${version}-portable.${ext}"
+    }
   }
 }

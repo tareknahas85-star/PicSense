@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 (2026-12-29)
+
+- New TaNa Lab app icon for the program and the in-app logo.
+- Fixed the Copy/Move buttons layout in the Organize window.
+- First published build of the 2.0 redesign below.
+
 ## 2.0.0 (2026-12-28) — TaNa Lab Brand Kit v2 Redesign & Core Upgrade
 
 ### Design & Identity
