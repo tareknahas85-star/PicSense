@@ -23,7 +23,6 @@ const { saveApiKey, getApiKey, clearApiKey, getSettingsSummary } = require('./ke
 const { getSettings, updateSettings, resetSettings } = require('./settingsStore');
 const {
   getAllHistory,
-  upsertHistoryItems,
   updateHistoryItem,
   updateHashesBatch,
   removeHistoryItems,

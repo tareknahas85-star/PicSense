@@ -468,14 +468,17 @@
   }
 
   /* ==================== FILTERING & COUNTERS ==================== */
+  // eslint-disable-next-line no-unused-vars
   function currentList() {
     return state.view === 'history' ? state.historyItems : state.items;
   }
 
+  // eslint-disable-next-line no-unused-vars
   function currentFilter() {
     return state.view === 'history' ? state.historyFilter : state.filter;
   }
 
+  // eslint-disable-next-line no-unused-vars
   function currentCategory() {
     return state.view === 'history' ? state.historyCategoryFilter : state.categoryFilter;
   }

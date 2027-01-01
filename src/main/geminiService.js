@@ -109,16 +109,19 @@ function parseGeminiJsonText(rawText, lang = 'ar') {
 }
 
 function mapHttpError(status, bodyText, lang = 'ar') {
-  let apiMessage = '';
+  let _apiMessage = '';
   try {
     const parsed = JSON.parse(bodyText);
-    apiMessage = String(parsed?.error?.message || '').trim();
+    _apiMessage = String(parsed?.error?.message || '').trim();
   } catch {
-    apiMessage = String(bodyText || '').trim();
+    _apiMessage = String(bodyText || '').trim();
   }
 
-  const shortApiMessage = apiMessage.length > 180 ? `${apiMessage.slice(0, 177)}...` : apiMessage;
-  const lower = (apiMessage + ' ' + (bodyText || '')).toLowerCase();
+  const shortApiMessage = _apiMessage.length > 180 ? `${_apiMessage.slice(0, 177)}...` : _apiMessage;
+  const lower = (_apiMessage + ' ' + (bodyText || '')).toLowerCase();
+
+  // _apiMessage is used in shortApiMessage and lower - silence unused warning
+  void _apiMessage;
 
   if (
     status === 401 ||

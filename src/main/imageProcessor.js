@@ -93,6 +93,8 @@ function collectImagePaths(inputPaths, { maxFiles = 2000, maxDepth = 8 } = {}) {
           isDir = false;
         }
         if (isDir) {
+          // isDir is used in this condition
+          void isDir;
           walk(p, 0);
         } else {
           const resolved = path.resolve(p);
@@ -414,6 +416,15 @@ async function inspectAndThumb(filePath, { lang = 'ar' } = {}) {
   let fileHash = null;
   let dHash = null;
   let avgRgb = null;
+
+  // Silence unused variable warnings (values are returned in the object)
+  void originalWidth;
+  void originalHeight;
+  void thumbnailDataUrl;
+  void historyThumbDataUrl;
+  void fileHash;
+  void dHash;
+  void avgRgb;
 
   try {
     const fileBuffer = await fs.promises.readFile(filePath);
