@@ -26,8 +26,8 @@ const DETAIL_PREVIEW_SIZE = 1440;
 
 const SENSITIVITY_PRESETS = {
   strict: { maxHamming: 3, maxArDiff: 0.15, maxColorDiff: 18 },
-  balanced: { maxHamming: 6, maxArDiff: 0.25, maxColorDiff: 28 },
-  loose: { maxHamming: 10, maxArDiff: 0.35, maxColorDiff: 40 }
+  balanced: { maxHamming: 8, maxArDiff: 0.25, maxColorDiff: 28 },
+  loose: { maxHamming: 12, maxArDiff: 0.35, maxColorDiff: 40 }
 };
 
 function isSupportedImagePath(filePath) {
