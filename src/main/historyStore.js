@@ -10,7 +10,10 @@ function safeThumbFilename(id) {
   return clean ? `${clean}.jpg` : null;
 }
 
-function createHistoryStore(getUserDataDir, { getMaxItems = () => DEFAULT_MAX_HISTORY_ITEMS } = {}) {
+function createHistoryStore(
+  getUserDataDir,
+  { getMaxItems = () => DEFAULT_MAX_HISTORY_ITEMS } = {}
+) {
   let cachedItems = null;
   let flushTimer = null;
 
@@ -40,7 +43,11 @@ function createHistoryStore(getUserDataDir, { getMaxItems = () => DEFAULT_MAX_HI
   }
 
   function readThumbDataUrl(item) {
-    if (item.thumbnailDataUrl && typeof item.thumbnailDataUrl === 'string' && item.thumbnailDataUrl.startsWith('data:')) {
+    if (
+      item.thumbnailDataUrl &&
+      typeof item.thumbnailDataUrl === 'string' &&
+      item.thumbnailDataUrl.startsWith('data:')
+    ) {
       return item.thumbnailDataUrl;
     }
     if (!item.thumbFile) return '';
@@ -75,7 +82,7 @@ function createHistoryStore(getUserDataDir, { getMaxItems = () => DEFAULT_MAX_HI
       if (!parsed || !Array.isArray(parsed.items)) return [];
       // Migrate any legacy inline base64 thumbnails out to disk lazily on next flush
       let migrated = false;
-      const items = parsed.items.filter(Boolean).map((item) => {
+      const items = parsed.items.filter(Boolean).map(item => {
         if (item.thumbnailDataUrl && item.thumbnailDataUrl.startsWith('data:') && !item.thumbFile) {
           const thumbFile = writeThumbToDisk(item.id, item.thumbnailDataUrl);
           if (thumbFile) {
@@ -107,7 +114,11 @@ function createHistoryStore(getUserDataDir, { getMaxItems = () => DEFAULT_MAX_HI
       fs.renameSync(tmpPath, filePath);
     } catch {
       fs.writeFileSync(filePath, content, 'utf8');
-      try { fs.unlinkSync(tmpPath); } catch { /* ignore */ }
+      try {
+        fs.unlinkSync(tmpPath);
+      } catch {
+        /* ignore */
+      }
     }
   }
 
@@ -140,7 +151,12 @@ function createHistoryStore(getUserDataDir, { getMaxItems = () => DEFAULT_MAX_HI
   }
 
   function sortItems(items) {
-    return items.slice().sort((a, b) => new Date(b.analyzedAt || b.addedAt || 0) - new Date(a.analyzedAt || a.addedAt || 0));
+    return items
+      .slice()
+      .sort(
+        (a, b) =>
+          new Date(b.analyzedAt || b.addedAt || 0) - new Date(a.analyzedAt || a.addedAt || 0)
+      );
   }
 
   function hydrate(item) {
@@ -148,7 +164,7 @@ function createHistoryStore(getUserDataDir, { getMaxItems = () => DEFAULT_MAX_HI
     return {
       ...item,
       thumbnailDataUrl: readThumbDataUrl(item),
-      fileMissing: missing
+      fileMissing: missing,
     };
   }
 
@@ -165,7 +181,7 @@ function createHistoryStore(getUserDataDir, { getMaxItems = () => DEFAULT_MAX_HI
     if (!targetPath || typeof targetPath !== 'string') return false;
     const norm = path.resolve(targetPath).toLowerCase();
     return ensureLoaded().some(
-      (item) => item?.filePath && path.resolve(item.filePath).toLowerCase() === norm
+      item => item?.filePath && path.resolve(item.filePath).toLowerCase() === norm
     );
   }
 
@@ -208,7 +224,7 @@ function createHistoryStore(getUserDataDir, { getMaxItems = () => DEFAULT_MAX_HI
   function updateHistoryItem(id, patch = {}) {
     if (!id) return null;
     const current = ensureLoaded();
-    const idx = current.findIndex((i) => i && i.id === id);
+    const idx = current.findIndex(i => i && i.id === id);
     if (idx === -1) return null;
     const updated = { ...current[idx], ...patch };
     delete updated.thumbnailDataUrl;
@@ -221,7 +237,7 @@ function createHistoryStore(getUserDataDir, { getMaxItems = () => DEFAULT_MAX_HI
   function updateHashesBatch(entries = []) {
     if (!Array.isArray(entries) || entries.length === 0) return false;
     const current = ensureLoaded();
-    const byId = new Map(current.map((i) => [i.id, i]));
+    const byId = new Map(current.map(i => [i.id, i]));
     let changed = false;
     for (const e of entries) {
       const target = byId.get(e.id);
@@ -244,7 +260,9 @@ function createHistoryStore(getUserDataDir, { getMaxItems = () => DEFAULT_MAX_HI
   function removeHistoryItems({ ids = [], filePaths = [] } = {}) {
     const idSet = new Set(Array.isArray(ids) ? ids.filter(Boolean) : []);
     const pathSet = new Set(
-      Array.isArray(filePaths) ? filePaths.filter(Boolean).map((p) => path.resolve(p).toLowerCase()) : []
+      Array.isArray(filePaths)
+        ? filePaths.filter(Boolean).map(p => path.resolve(p).toLowerCase())
+        : []
     );
     if (idSet.size === 0 && pathSet.size === 0) return getAllHistory();
 
@@ -299,7 +317,7 @@ function createHistoryStore(getUserDataDir, { getMaxItems = () => DEFAULT_MAX_HI
     hasKnownPath,
     flushNow,
     reloadFromDisk,
-    getHistoryPath
+    getHistoryPath,
   };
 }
 
@@ -309,7 +327,7 @@ function getDefaultStore() {
     const { app } = require('electron');
     const { getSettings } = require('./settingsStore');
     defaultStore = createHistoryStore(() => app.getPath('userData'), {
-      getMaxItems: () => getSettings().maxHistoryItems
+      getMaxItems: () => getSettings().maxHistoryItems,
     });
   }
   return defaultStore;
@@ -322,10 +340,10 @@ module.exports = {
   getAllHistoryRaw: () => getDefaultStore().getAllHistoryRaw(),
   upsertHistoryItems: (items, opts) => getDefaultStore().upsertHistoryItems(items, opts),
   updateHistoryItem: (id, patch) => getDefaultStore().updateHistoryItem(id, patch),
-  updateHashesBatch: (entries) => getDefaultStore().updateHashesBatch(entries),
-  removeHistoryItems: (opts) => getDefaultStore().removeHistoryItems(opts),
+  updateHashesBatch: entries => getDefaultStore().updateHashesBatch(entries),
+  removeHistoryItems: opts => getDefaultStore().removeHistoryItems(opts),
   clearHistory: () => getDefaultStore().clearHistory(),
-  hasKnownPath: (p) => getDefaultStore().hasKnownPath(p),
+  hasKnownPath: p => getDefaultStore().hasKnownPath(p),
   flushHistory: () => getDefaultStore().flushNow(),
-  getHistoryPath: () => getDefaultStore().getHistoryPath()
+  getHistoryPath: () => getDefaultStore().getHistoryPath(),
 };

@@ -7,9 +7,10 @@ const GEMINI_CANDIDATE_MODELS = [
   'gemini-3.8-flash',
   'gemini-4-hydrogen',
   'gemini-2.5-flash-lite',
-  'gemini-2.5-flash'
+  'gemini-2.5-flash',
 ];
-const GEMINI_BASE_URL = process.env.PICSENSE_GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/models';
+const GEMINI_BASE_URL =
+  process.env.PICSENSE_GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/models';
 const VALID_CATEGORIES = ['nature', 'people', 'animals', 'screenshot', 'documents', 'other'];
 
 const resolvedModelByKeyHash = new Map();
@@ -47,7 +48,10 @@ function sleep(ms, signal = null) {
 }
 
 function hashApiKey(apiKey) {
-  return crypto.createHash('sha256').update(String(apiKey || '')).digest('hex');
+  return crypto
+    .createHash('sha256')
+    .update(String(apiKey || ''))
+    .digest('hex');
 }
 
 function normalizeCategory(rawCategory) {
@@ -119,14 +123,22 @@ function mapHttpError(status, bodyText, lang = 'ar') {
   if (
     status === 401 ||
     status === 403 ||
-    (status === 400 && (lower.includes('api key') || lower.includes('api_key_invalid') || lower.includes('invalid key')))
+    (status === 400 &&
+      (lower.includes('api key') ||
+        lower.includes('api_key_invalid') ||
+        lower.includes('invalid key')))
   ) {
     return new PicSenseError('INVALID_KEY', msg(lang, 'invalidKey'), status, shortApiMessage);
   }
 
   if (status === 404) {
     const detail = shortApiMessage ? ` (${shortApiMessage})` : '';
-    return new PicSenseError('MODEL_NOT_FOUND', msg(lang, 'modelNotFound', { detail }), status, shortApiMessage);
+    return new PicSenseError(
+      'MODEL_NOT_FOUND',
+      msg(lang, 'modelNotFound', { detail }),
+      status,
+      shortApiMessage
+    );
   }
 
   if (status === 429) {
@@ -138,7 +150,12 @@ function mapHttpError(status, bodyText, lang = 'ar') {
   }
 
   const detail = shortApiMessage ? `: ${shortApiMessage}` : '.';
-  return new PicSenseError('API_ERROR', msg(lang, 'apiError', { status, detail }), status, shortApiMessage);
+  return new PicSenseError(
+    'API_ERROR',
+    msg(lang, 'apiError', { status, detail }),
+    status,
+    shortApiMessage
+  );
 }
 
 function isNetworkFailure(err) {
@@ -152,7 +169,14 @@ function isNetworkFailure(err) {
     msgText.includes('enotfound') ||
     msgText.includes('econnrefused') ||
     msgText.includes('etimedout') ||
-    ['ENOTFOUND', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'UND_ERR_CONNECT_TIMEOUT'].includes(code)
+    [
+      'ENOTFOUND',
+      'ECONNREFUSED',
+      'ECONNRESET',
+      'ETIMEDOUT',
+      'EAI_AGAIN',
+      'UND_ERR_CONNECT_TIMEOUT',
+    ].includes(code)
   );
 }
 
@@ -181,26 +205,26 @@ function buildGenerationConfig(model, { forJson = true, includeThinking = true }
           properties: {
             decision: {
               type: 'STRING',
-              enum: ['keep', 'review']
+              enum: ['keep', 'review'],
             },
             reason: {
-              type: 'STRING'
+              type: 'STRING',
             },
             quality: {
               type: 'STRING',
-              enum: ['high', 'medium', 'low']
+              enum: ['high', 'medium', 'low'],
             },
             category: {
               type: 'STRING',
-              enum: VALID_CATEGORIES
-            }
+              enum: VALID_CATEGORIES,
+            },
           },
-          required: ['decision', 'reason', 'quality', 'category']
-        }
+          required: ['decision', 'reason', 'quality', 'category'],
+        },
       }
     : {
         temperature: 0,
-        maxOutputTokens: isLegacy25 || isFlashLite ? 64 : 128
+        maxOutputTokens: isLegacy25 || isFlashLite ? 64 : 128,
       };
 
   if (includeThinking) {
@@ -244,10 +268,10 @@ async function callGeminiWithRetry(
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
+          'x-goog-api-key': apiKey,
         },
         body: JSON.stringify(payload),
-        signal: combineSignals(timeoutMs, signal)
+        signal: combineSignals(timeoutMs, signal),
       });
     } catch (err) {
       if (signal?.aborted) {
@@ -271,9 +295,10 @@ async function callGeminiWithRetry(
 
     if (res.status === 429 && attempt <= maxRetries) {
       const retryAfterSec = Number(res.headers?.get?.('retry-after'));
-      const baseDelay = Number.isFinite(retryAfterSec) && retryAfterSec > 0
-        ? Math.min(retryAfterSec * 1000, 20000)
-        : Math.min(2500 * Math.pow(2, attempt - 1), 16000);
+      const baseDelay =
+        Number.isFinite(retryAfterSec) && retryAfterSec > 0
+          ? Math.min(retryAfterSec * 1000, 20000)
+          : Math.min(2500 * Math.pow(2, attempt - 1), 16000);
       const jitter = Math.floor(Math.random() * 600);
       await sleep(baseDelay + jitter, signal);
       continue;
@@ -288,24 +313,35 @@ async function callGeminiWithRetry(
   }
 }
 
-async function listAvailableGenerateModels(apiKey, { fetchFn = fetch, baseUrl = GEMINI_BASE_URL, timeoutMs = 15000, signal = null } = {}) {
+async function listAvailableGenerateModels(
+  apiKey,
+  { fetchFn = fetch, baseUrl = GEMINI_BASE_URL, timeoutMs = 15000, signal = null } = {}
+) {
   try {
     const res = await fetchFn(baseUrl, {
       method: 'GET',
       headers: {
-        'x-goog-api-key': apiKey
+        'x-goog-api-key': apiKey,
       },
-      signal: combineSignals(timeoutMs, signal)
+      signal: combineSignals(timeoutMs, signal),
     });
     if (!res.ok) return [];
     const data = await res.json();
     const models = Array.isArray(data?.models) ? data.models : [];
     const usable = models
-      .filter((m) => Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-      .map((m) => String(m?.name || '').replace(/^models\//, ''))
-      .filter((name) => /^gemini-/i.test(name) && !/tts|live|image|embedding|aqa|robotics|computer-use|omni|genie/i.test(name));
+      .filter(
+        m =>
+          Array.isArray(m?.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent')
+      )
+      .map(m => String(m?.name || '').replace(/^models\//, ''))
+      .filter(
+        name =>
+          /^gemini-/i.test(name) &&
+          !/tts|live|image|embedding|aqa|robotics|computer-use|omni|genie/i.test(name)
+      );
 
-    const score = (name) => {
+    const score = name => {
       if (/flash-lite/i.test(name)) return 0;
       if (/flash/i.test(name)) return 1;
       if (/hydrogen/i.test(name)) return 2;
@@ -326,16 +362,26 @@ async function callModelWithThinkingFallback({
   fetchFn,
   baseUrl,
   signal,
-  lang
+  lang,
 }) {
   const endpoint = `${baseUrl}/${model}:generateContent`;
   try {
     const payload = buildPayload(model, true);
-    return await callGeminiWithRetry(endpoint, apiKey, payload, { ...retryOpts, fetchFn, signal, lang });
+    return await callGeminiWithRetry(endpoint, apiKey, payload, {
+      ...retryOpts,
+      fetchFn,
+      signal,
+      lang,
+    });
   } catch (err) {
     if (isThinkingConfigError(err)) {
       const fallbackPayload = buildPayload(model, false);
-      return await callGeminiWithRetry(endpoint, apiKey, fallbackPayload, { ...retryOpts, fetchFn, signal, lang });
+      return await callGeminiWithRetry(endpoint, apiKey, fallbackPayload, {
+        ...retryOpts,
+        fetchFn,
+        signal,
+        lang,
+      });
     }
     throw err;
   }
@@ -350,11 +396,12 @@ async function executeWithModelFallback({
   baseUrl = GEMINI_BASE_URL,
   useCache = true,
   signal = null,
-  lang = 'ar'
+  lang = 'ar',
 }) {
   const keyHash = hashApiKey(apiKey);
   const cachedModel = useCache ? resolvedModelByKeyHash.get(keyHash) : null;
-  const cleanPreferred = typeof preferredModel === 'string' && preferredModel.trim() ? preferredModel.trim() : null;
+  const cleanPreferred =
+    typeof preferredModel === 'string' && preferredModel.trim() ? preferredModel.trim() : null;
   const initialCandidates = Array.from(
     new Set([cleanPreferred, cachedModel, ...GEMINI_CANDIDATE_MODELS].filter(Boolean))
   );
@@ -375,7 +422,7 @@ async function executeWithModelFallback({
         fetchFn,
         baseUrl,
         signal,
-        lang
+        lang,
       });
       if (useCache && !cleanPreferred) {
         resolvedModelByKeyHash.set(keyHash, model);
@@ -409,7 +456,7 @@ async function executeWithModelFallback({
         fetchFn,
         baseUrl,
         signal,
-        lang
+        lang,
       });
       if (useCache && !cleanPreferred) {
         resolvedModelByKeyHash.set(keyHash, model);
@@ -424,20 +471,21 @@ async function executeWithModelFallback({
     }
   }
 
-  throw lastNotFoundError || new PicSenseError('MODEL_NOT_FOUND', msg(lang, 'modelNotFound', { detail: '' }));
+  throw (
+    lastNotFoundError ||
+    new PicSenseError('MODEL_NOT_FOUND', msg(lang, 'modelNotFound', { detail: '' }))
+  );
 }
 
 function extractTextFromCandidate(candidate) {
   const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
-  const answerParts = parts
-    .filter((p) => typeof p?.text === 'string' && !p.thought)
-    .map((p) => p.text);
+  const answerParts = parts.filter(p => typeof p?.text === 'string' && !p.thought).map(p => p.text);
 
   if (answerParts.length > 0) {
     return answerParts.join('\n').trim();
   }
 
-  return parts.find((p) => typeof p?.text === 'string')?.text || '';
+  return parts.find(p => typeof p?.text === 'string')?.text || '';
 }
 
 async function analyzeImageWithGemini({
@@ -449,32 +497,33 @@ async function analyzeImageWithGemini({
   signal = null,
   _fetch,
   _baseUrl,
-  _useCache
+  _useCache,
 }) {
   const resolvedLang = normalizeLang(lang);
   if (!apiKey || !apiKey.trim()) {
     throw new PicSenseError('MISSING_KEY', msg(resolvedLang, 'missingKeyShort'));
   }
 
-  const prompt = resolvedLang === 'en'
-    ? [
-        'You are a smart photo triage assistant inside the "PicSense" app.',
-        'Analyze this photo and suggest:',
-        '1) decision: "keep" if the photo is sharp, meaningful, well-lit, or useful documentation; or "review" if it is blurry, shaky, too dark, clearly redundant, or a disposable snap worth reviewing.',
-        '2) reason: a short, clear English sentence (5 to 14 words) describing the photo and why you recommend keeping or reviewing it.',
-        '3) quality: "high", "medium", or "low" based on sharpness, lighting, and framing.',
-        '4) category: exactly one of "nature", "people", "animals", "screenshot", "documents", or "other".',
-        'Reply with a strict JSON object only, no extra text.'
-      ].join('\n')
-    : [
-        'أنت مساعد ذكي لفرز الصور في تطبيق «PicSense».',
-        'حلّل هذه الصورة واقترح للمستخدم:',
-        '1) decision: "keep" إذا كانت الصورة واضحة أو جميلة أو ذات معنى/توثيق مفيد، أو "review" إذا كانت مهزوزة، ضبابية، مظلمة جداً، مكررة بشكل واضح، أو لقطة عابرة تستحق مراجعة المستخدم.',
-        '2) reason: جملة عربية قصيرة ومباشرة (5 إلى 14 كلمة) تصف محتوى الصورة وسبب التوصية.',
-        '3) quality: "high" أو "medium" أو "low" بناءً على الحدة والإضاءة والتكوين.',
-        '4) category: صنّف الصورة إلى قيمة واحدة فقط: "nature" (طبيعة/مناظر/بحر/سماء/نباتات)، "people" (أشخاص/سيلفي/عائلة/وجوه)، "animals" (حيوانات/طيور)، "screenshot" (لقطة شاشة هاتف أو حاسوب/محادثات/تطبيقات)، "documents" (مستندات/فواتير/أوراق/نصوص)، أو "other" (طعام/أغراض/مبانٍ/غير ذلك).',
-        'أجب بكائن JSON صارم فقط بدون أي نص إضافي.'
-      ].join('\n');
+  const prompt =
+    resolvedLang === 'en'
+      ? [
+          'You are a smart photo triage assistant inside the "PicSense" app.',
+          'Analyze this photo and suggest:',
+          '1) decision: "keep" if the photo is sharp, meaningful, well-lit, or useful documentation; or "review" if it is blurry, shaky, too dark, clearly redundant, or a disposable snap worth reviewing.',
+          '2) reason: a short, clear English sentence (5 to 14 words) describing the photo and why you recommend keeping or reviewing it.',
+          '3) quality: "high", "medium", or "low" based on sharpness, lighting, and framing.',
+          '4) category: exactly one of "nature", "people", "animals", "screenshot", "documents", or "other".',
+          'Reply with a strict JSON object only, no extra text.',
+        ].join('\n')
+      : [
+          'أنت مساعد ذكي لفرز الصور في تطبيق «PicSense».',
+          'حلّل هذه الصورة واقترح للمستخدم:',
+          '1) decision: "keep" إذا كانت الصورة واضحة أو جميلة أو ذات معنى/توثيق مفيد، أو "review" إذا كانت مهزوزة، ضبابية، مظلمة جداً، مكررة بشكل واضح، أو لقطة عابرة تستحق مراجعة المستخدم.',
+          '2) reason: جملة عربية قصيرة ومباشرة (5 إلى 14 كلمة) تصف محتوى الصورة وسبب التوصية.',
+          '3) quality: "high" أو "medium" أو "low" بناءً على الحدة والإضاءة والتكوين.',
+          '4) category: صنّف الصورة إلى قيمة واحدة فقط: "nature" (طبيعة/مناظر/بحر/سماء/نباتات)، "people" (أشخاص/سيلفي/عائلة/وجوه)، "animals" (حيوانات/طيور)، "screenshot" (لقطة شاشة هاتف أو حاسوب/محادثات/تطبيقات)، "documents" (مستندات/فواتير/أوراق/نصوص)، أو "other" (طعام/أغراض/مبانٍ/غير ذلك).',
+          'أجب بكائن JSON صارم فقط بدون أي نص إضافي.',
+        ].join('\n');
 
   const { data, model } = await executeWithModelFallback({
     apiKey: apiKey.trim(),
@@ -487,27 +536,30 @@ async function analyzeImageWithGemini({
             {
               inline_data: {
                 mime_type: mimeType || 'image/jpeg',
-                data: base64Data
-              }
-            }
-          ]
-        }
+                data: base64Data,
+              },
+            },
+          ],
+        },
       ],
-      generationConfig: buildGenerationConfig(modelName, { forJson: true, includeThinking })
+      generationConfig: buildGenerationConfig(modelName, { forJson: true, includeThinking }),
     }),
     retryOpts: { maxRetries: 3, timeoutMs: 45000 },
     fetchFn: _fetch || fetch,
     baseUrl: _baseUrl || GEMINI_BASE_URL,
     useCache: _useCache !== false,
     signal,
-    lang: resolvedLang
+    lang: resolvedLang,
   });
 
   const candidate = data?.candidates?.[0];
   if (!candidate) {
     const blockReason = data?.promptFeedback?.blockReason;
     if (blockReason) {
-      throw new PicSenseError('API_ERROR', msg(resolvedLang, 'contentBlocked', { reason: blockReason }));
+      throw new PicSenseError(
+        'API_ERROR',
+        msg(resolvedLang, 'contentBlocked', { reason: blockReason })
+      );
     }
     throw new PicSenseError('INVALID_JSON', msg(resolvedLang, 'noCandidate'));
   }
@@ -517,36 +569,40 @@ async function analyzeImageWithGemini({
 
   return {
     ...parsed,
-    model
+    model,
   };
 }
 
-async function testApiKeyWithGemini(rawKey, { lang = 'ar', preferredModel = '', _fetch, _baseUrl, _useCache } = {}) {
+async function testApiKeyWithGemini(
+  rawKey,
+  { lang = 'ar', preferredModel = '', _fetch, _baseUrl, _useCache } = {}
+) {
   const resolvedLang = normalizeLang(lang);
   const apiKey = typeof rawKey === 'string' ? rawKey.trim() : '';
   if (!apiKey) {
     throw new PicSenseError('MISSING_KEY', msg(resolvedLang, 'keyEnterFirst'));
   }
 
-  const promptText = resolvedLang === 'en' ? 'Reply with the single word Ready.' : 'أجب بكلمة جاهز فقط.';
+  const promptText =
+    resolvedLang === 'en' ? 'Reply with the single word Ready.' : 'أجب بكلمة جاهز فقط.';
   const { model } = await executeWithModelFallback({
     apiKey,
     preferredModel,
     buildPayload: (modelName, includeThinking) => ({
       contents: [{ parts: [{ text: promptText }] }],
-      generationConfig: buildGenerationConfig(modelName, { forJson: false, includeThinking })
+      generationConfig: buildGenerationConfig(modelName, { forJson: false, includeThinking }),
     }),
     retryOpts: { maxRetries: 1, timeoutMs: 20000 },
     fetchFn: _fetch || fetch,
     baseUrl: _baseUrl || GEMINI_BASE_URL,
     useCache: _useCache !== false,
-    lang: resolvedLang
+    lang: resolvedLang,
   });
 
   return {
     ok: true,
     model,
-    message: msg(resolvedLang, 'keyTestOk', { model })
+    message: msg(resolvedLang, 'keyTestOk', { model }),
   };
 }
 
@@ -561,5 +617,5 @@ module.exports = {
   parseGeminiJsonText,
   mapHttpError,
   buildGenerationConfig,
-  extractTextFromCandidate
+  extractTextFromCandidate,
 };

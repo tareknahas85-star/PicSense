@@ -16,7 +16,7 @@ const ALLOWED_EXTENSIONS = new Set([
   '.gif',
   '.tiff',
   '.tif',
-  '.bmp'
+  '.bmp',
 ]);
 
 const MAX_DIMENSION = 1024;
@@ -27,7 +27,7 @@ const DETAIL_PREVIEW_SIZE = 1440;
 const SENSITIVITY_PRESETS = {
   strict: { maxHamming: 3, maxArDiff: 0.15, maxColorDiff: 18 },
   balanced: { maxHamming: 8, maxArDiff: 0.25, maxColorDiff: 28 },
-  loose: { maxHamming: 12, maxArDiff: 0.35, maxColorDiff: 40 }
+  loose: { maxHamming: 12, maxArDiff: 0.35, maxColorDiff: 40 },
 };
 
 function isSupportedImagePath(filePath) {
@@ -139,7 +139,8 @@ async function computeImageFingerprints(filePath, existingBuffer = null) {
       const idxLeft = (y * 9 + x) * 3;
       const idxRight = (y * 9 + x + 1) * 3;
       const lumLeft = 0.299 * raw[idxLeft] + 0.587 * raw[idxLeft + 1] + 0.114 * raw[idxLeft + 2];
-      const lumRight = 0.299 * raw[idxRight] + 0.587 * raw[idxRight + 1] + 0.114 * raw[idxRight + 2];
+      const lumRight =
+        0.299 * raw[idxRight] + 0.587 * raw[idxRight + 1] + 0.114 * raw[idxRight + 2];
       bits += lumLeft > lumRight ? '1' : '0';
     }
   }
@@ -152,7 +153,7 @@ async function computeImageFingerprints(filePath, existingBuffer = null) {
   const avgRgb = [
     Math.round(sumR / totalPixels),
     Math.round(sumG / totalPixels),
-    Math.round(sumB / totalPixels)
+    Math.round(sumB / totalPixels),
   ];
 
   return { fileHash, dHash, avgRgb };
@@ -173,10 +174,8 @@ function rgbDistance(rgbA, rgbB) {
     return 0;
   }
   return (
-    Math.abs(rgbA[0] - rgbB[0]) +
-    Math.abs(rgbA[1] - rgbB[1]) +
-    Math.abs(rgbA[2] - rgbB[2])
-  ) / 3;
+    (Math.abs(rgbA[0] - rgbB[0]) + Math.abs(rgbA[1] - rgbB[1]) + Math.abs(rgbA[2] - rgbB[2])) / 3
+  );
 }
 
 function areSimilarPair(a, b, preset) {
@@ -218,7 +217,7 @@ async function findDuplicateGroups(items, { sensitivity = 'balanced' } = {}) {
       ...item,
       fileHash: fileHash || null,
       dHash: dHash || null,
-      avgRgb: avgRgb || null
+      avgRgb: avgRgb || null,
     });
   }
 
@@ -233,7 +232,7 @@ async function findDuplicateGroups(items, { sensitivity = 'balanced' } = {}) {
   }
 
   const parent = Array.from({ length: n }, (_, idx) => idx);
-  const find = (x) => {
+  const find = x => {
     while (parent[x] !== x) {
       parent[x] = parent[parent[x]];
       x = parent[x];
@@ -316,7 +315,7 @@ async function findDuplicateGroups(items, { sensitivity = 'balanced' } = {}) {
       dupType: null,
       dupIsExactCopy: false,
       dupRecommendedKeep: false,
-      dupDistance: null
+      dupDistance: null,
     });
   }
 
@@ -325,8 +324,8 @@ async function findDuplicateGroups(items, { sensitivity = 'balanced' } = {}) {
     groupNumber += 1;
 
     const firstHash = cluster[0].item.fileHash;
-    const isExactGroup = Boolean(firstHash) && cluster.every((c) => c.item.fileHash === firstHash);
-    const hasMixedExact = !isExactGroup && cluster.some((c) => c.isExact);
+    const isExactGroup = Boolean(firstHash) && cluster.every(c => c.item.fileHash === firstHash);
+    const hasMixedExact = !isExactGroup && cluster.some(c => c.isExact);
     const dupType = isExactGroup ? 'exact' : hasMixedExact ? 'mixed' : 'similar';
 
     const sorted = cluster.slice().sort((a, b) => {
@@ -350,16 +349,17 @@ async function findDuplicateGroups(items, { sensitivity = 'balanced' } = {}) {
       groupId: groupNumber,
       dupType,
       keepId,
-      itemIds: sorted.map((c) => c.item.id)
+      itemIds: sorted.map(c => c.item.id),
     });
 
     for (const entry of cluster) {
       const c = entry.item;
-      const dist = c.id === keepId
-        ? 0
-        : c.fileHash && keepItem.fileHash && c.fileHash === keepItem.fileHash
+      const dist =
+        c.id === keepId
           ? 0
-          : hammingHex(c.dHash, keepItem.dHash);
+          : c.fileHash && keepItem.fileHash && c.fileHash === keepItem.fileHash
+            ? 0
+            : hammingHex(c.dHash, keepItem.dHash);
       metaById.set(c.id, {
         fileHash: c.fileHash,
         dHash: c.dHash,
@@ -369,7 +369,7 @@ async function findDuplicateGroups(items, { sensitivity = 'balanced' } = {}) {
         dupType,
         dupIsExactCopy: entry.isExact,
         dupRecommendedKeep: c.id === keepId,
-        dupDistance: dist
+        dupDistance: dist,
       });
     }
   }
@@ -383,7 +383,7 @@ async function createThumbDataUrl(input, maxSize = CARD_THUMB_SIZE, quality = 78
     .rotate()
     .resize(maxSize, maxSize, {
       fit: 'inside',
-      withoutEnlargement: true
+      withoutEnlargement: true,
     })
     .flatten({ background: { r: 237, g: 242, b: 247 } })
     .jpeg({ quality, mozjpeg: false })
@@ -440,7 +440,7 @@ async function inspectAndThumb(filePath, { lang = 'ar' } = {}) {
     historyThumbDataUrl,
     fileHash,
     dHash,
-    avgRgb
+    avgRgb,
   };
 }
 
@@ -466,7 +466,7 @@ async function prepareImageForGemini(filePath, { lang = 'ar' } = {}) {
     .rotate()
     .resize(MAX_DIMENSION, MAX_DIMENSION, {
       fit: 'inside',
-      withoutEnlargement: true
+      withoutEnlargement: true,
     })
     .flatten({ background: { r: 244, g: 247, b: 251 } })
     .jpeg({ quality: 84, mozjpeg: false })
@@ -483,7 +483,7 @@ async function prepareImageForGemini(filePath, { lang = 'ar' } = {}) {
     sentWidth: resizedMeta.width || null,
     sentHeight: resizedMeta.height || null,
     mimeType: 'image/jpeg',
-    base64Data: resizedBuffer.toString('base64')
+    base64Data: resizedBuffer.toString('base64'),
   };
 }
 
@@ -509,5 +509,5 @@ module.exports = {
   findDuplicateGroups,
   inspectAndThumb,
   prepareImageForGemini,
-  getDetailPreview
+  getDetailPreview,
 };

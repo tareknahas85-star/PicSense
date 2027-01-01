@@ -41,8 +41,8 @@ test('keyStore uses safeStorage when available and reports fallback when not', (
   try {
     const mockSafe = {
       isEncryptionAvailable: () => true,
-      encryptString: (s) => Buffer.from('ENC:' + s, 'utf8'),
-      decryptString: (b) => b.toString('utf8').replace(/^ENC:/, '')
+      encryptString: s => Buffer.from('ENC:' + s, 'utf8'),
+      decryptString: b => b.toString('utf8').replace(/^ENC:/, ''),
     };
     const s1 = createKeyStore({ getUserDataDir: () => dir, safeStorage: mockSafe });
     const saved1 = s1.saveApiKey('AIzaSyFakeKey123456');
@@ -50,7 +50,10 @@ test('keyStore uses safeStorage when available and reports fallback when not', (
     assert.strictEqual(s1.getApiKey(), 'AIzaSyFakeKey123456');
     assert.ok(!fs.readFileSync(s1.getSecretsPath(), 'utf8').includes('AIzaSyFakeKey123456'));
 
-    const s2 = createKeyStore({ getUserDataDir: () => dir, safeStorage: { isEncryptionAvailable: () => false } });
+    const s2 = createKeyStore({
+      getUserDataDir: () => dir,
+      safeStorage: { isEncryptionAvailable: () => false },
+    });
     const saved2 = s2.saveApiKey('FallbackKey987654');
     assert.strictEqual(saved2.isFallback, true);
     assert.strictEqual(s2.getApiKey(), 'FallbackKey987654');
@@ -68,16 +71,21 @@ test('historyStore externalizes thumbnails, tracks missing files, updates items,
   try {
     const store = createHistoryStore(() => dir);
     const thumb = 'data:image/jpeg;base64,' + Buffer.from('thumb-bytes').toString('base64');
-    store.upsertHistoryItems([{
-      id: 'item-1',
-      filePath: dummyPhoto,
-      fileName: 'sample.jpg',
-      decision: 'keep',
-      category: 'nature',
-      quality: 'high',
-      analyzedAt: '2026-12-01T00:00:00.000Z',
-      thumbnailDataUrl: thumb
-    }], { immediate: true });
+    store.upsertHistoryItems(
+      [
+        {
+          id: 'item-1',
+          filePath: dummyPhoto,
+          fileName: 'sample.jpg',
+          decision: 'keep',
+          category: 'nature',
+          quality: 'high',
+          analyzedAt: '2026-12-01T00:00:00.000Z',
+          thumbnailDataUrl: thumb,
+        },
+      ],
+      { immediate: true }
+    );
 
     const rawJson = fs.readFileSync(store.getHistoryPath(), 'utf8');
     assert.ok(!rawJson.includes('data:image/jpeg;base64,'));
@@ -91,7 +99,11 @@ test('historyStore externalizes thumbnails, tracks missing files, updates items,
     assert.strictEqual(list1[0].fileMissing, false);
     assert.strictEqual(list1[0].thumbnailDataUrl, thumb);
 
-    store.updateHistoryItem('item-1', { decision: 'review', category: 'documents', userOverridden: true });
+    store.updateHistoryItem('item-1', {
+      decision: 'review',
+      category: 'documents',
+      userOverridden: true,
+    });
     store.updateHashesBatch([{ id: 'item-1', fileHash: 'abc', dHash: '1234', avgRgb: [1, 2, 3] }]);
     store.flushNow();
 

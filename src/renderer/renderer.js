@@ -33,7 +33,7 @@
       dupSensitivity: 'balanced',
       preferredModel: '',
       autoAnalyze: true,
-      maxHistoryItems: 1000
+      maxHistoryItems: 1000,
     },
     queueState: { paused: false, pauseReason: null, queuedCount: 0, activeCount: 0 },
     models: [],
@@ -43,12 +43,12 @@
     clearHistoryArmed: false,
     settingsTab: 'api',
     dupScanTimer: null,
-    dragDepth: 0
+    dragDepth: 0,
   };
 
   const t = (key, vars) => i18n.t(state.prefs.lang, key, vars);
 
-  const $ = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
   const els = {
     logoBtn: $('logoBtn'),
     sidebarVersion: $('sidebarVersion'),
@@ -210,7 +210,7 @@
     deleteConfirmDesc: $('deleteConfirmDesc'),
     deleteConfirmFilesList: $('deleteConfirmFilesList'),
     confirmDeleteBtn: $('confirmDeleteBtn'),
-    cancelDeleteBtn: $('cancelDeleteBtn')
+    cancelDeleteBtn: $('cancelDeleteBtn'),
   };
 
   /* ==================== THEME & LANGUAGE ==================== */
@@ -226,12 +226,22 @@
       return U.createSvg(['M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z']);
     }
     if (mode === 'system') {
-      return U.createSvg(['M4 6a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V6z', 'M8 20h8', 'M12 16v4']);
+      return U.createSvg([
+        'M4 6a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V6z',
+        'M8 20h8',
+        'M12 16v4',
+      ]);
     }
     return U.createSvg([
-      'M12 3v1', 'M12 20v1', 'M4.22 4.22l.7.7', 'M18.36 18.36l.7.7',
-      'M3 12h1', 'M20 12h1', 'M4.22 19.78l.7-.7', 'M18.36 5.64l.7-.7',
-      'M12 8a4 4 0 100 8 4 4 0 000-8z'
+      'M12 3v1',
+      'M12 20v1',
+      'M4.22 4.22l.7.7',
+      'M18.36 18.36l.7.7',
+      'M3 12h1',
+      'M20 12h1',
+      'M4.22 19.78l.7-.7',
+      'M18.36 5.64l.7-.7',
+      'M12 8a4 4 0 100 8 4 4 0 000-8z',
     ]);
   }
 
@@ -293,7 +303,8 @@
     els.gridViewBtn.title = t('gallery.gridTitle');
     els.listViewBtn.title = t('gallery.listTitle');
     els.duplicatesFilterBtn.title = t('filter.duplicatesTitle');
-    els.toggleKeyVisibilityBtn.textContent = els.apiKeyInput.type === 'text' ? t('settings.hide') : t('settings.show');
+    els.toggleKeyVisibilityBtn.textContent =
+      els.apiKeyInput.type === 'text' ? t('settings.hide') : t('settings.show');
     if (els.detailPrevBtn) els.detailPrevBtn.textContent = isEn ? '‹' : '›';
     if (els.detailNextBtn) els.detailNextBtn.textContent = isEn ? '›' : '‹';
 
@@ -310,7 +321,15 @@
   /* ==================== NOTICES & NAVIGATION ==================== */
   function showNotice(text, { type = 'warn', showSettings = false } = {}) {
     els.noticeText.textContent = text;
-    els.noticeBanner.className = 'notice-banner' + (type === 'error' ? ' error' : type === 'success' ? ' success' : type === 'info' ? ' info' : '');
+    els.noticeBanner.className =
+      'notice-banner' +
+      (type === 'error'
+        ? ' error'
+        : type === 'success'
+          ? ' success'
+          : type === 'info'
+            ? ' info'
+            : '');
     els.noticeSettingsBtn.classList.toggle('hidden', !showSettings);
   }
 
@@ -336,7 +355,11 @@
     els.exportBtn.classList.toggle('hidden', isHow);
     els.clearHistoryBtn.classList.toggle('hidden', !isHist);
 
-    els.topbarTitle.textContent = isWs ? t('nav.workspace') : isHist ? t('nav.history') : t('nav.how');
+    els.topbarTitle.textContent = isWs
+      ? t('nav.workspace')
+      : isHist
+        ? t('nav.history')
+        : t('nav.how');
 
     for (const btn of els.navButtons) {
       btn.classList.toggle('active', btn.dataset.view === nextView);
@@ -388,7 +411,7 @@
       els.settingsCurrentStatus.className = 'status-box ok';
       els.settingsCurrentStatus.textContent = t('key.savedStatus', {
         method: state.settings.encryptionMethod || 'safeStorage',
-        masked: state.settings.maskedKey
+        masked: state.settings.maskedKey,
       });
       els.settingsFallbackWarn.classList.toggle('hidden', !state.settings.isFallback);
     } else {
@@ -440,7 +463,8 @@
       return;
     }
     els.settingsFeedback.textContent = message;
-    els.settingsFeedback.className = 'status-box' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+    els.settingsFeedback.className =
+      'status-box' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
   }
 
   /* ==================== FILTERING & COUNTERS ==================== */
@@ -461,8 +485,10 @@
   }
 
   function matchesPrimaryFilter(item, filterValue, isHistory) {
-    if (filterValue === 'keep') return (isHistory || item.status === 'done') && item.decision === 'keep';
-    if (filterValue === 'review') return (isHistory || item.status === 'done') && item.decision === 'review';
+    if (filterValue === 'keep')
+      return (isHistory || item.status === 'done') && item.decision === 'keep';
+    if (filterValue === 'review')
+      return (isHistory || item.status === 'done') && item.decision === 'review';
     if (filterValue === 'duplicates') return Boolean(item.isDuplicate);
     if (filterValue === 'local') return !isHistory && item.status === 'local';
     if (filterValue === 'error') return !isHistory && item.status === 'error';
@@ -476,21 +502,30 @@
     const cat = isHistory ? state.historyCategoryFilter : state.categoryFilter;
     const q = state.searchQuery.trim().toLowerCase();
 
-    let list = base.filter((item) => matchesPrimaryFilter(item, f, isHistory));
+    let list = base.filter(item => matchesPrimaryFilter(item, f, isHistory));
 
     if (cat !== 'all') {
-      list = list.filter((i) => (isHistory || i.status === 'done') && U.resolveCategory(i) === cat);
+      list = list.filter(i => (isHistory || i.status === 'done') && U.resolveCategory(i) === cat);
     }
 
     if (state.qualityFilter !== 'all') {
-      list = list.filter((i) => (isHistory || i.status === 'done') && i.quality === state.qualityFilter);
+      list = list.filter(
+        i => (isHistory || i.status === 'done') && i.quality === state.qualityFilter
+      );
     }
 
     if (q) {
-      list = list.filter((i) =>
-        String(i.fileName || '').toLowerCase().includes(q) ||
-        String(i.reason || '').toLowerCase().includes(q) ||
-        String(i.filePath || '').toLowerCase().includes(q)
+      list = list.filter(
+        i =>
+          String(i.fileName || '')
+            .toLowerCase()
+            .includes(q) ||
+          String(i.reason || '')
+            .toLowerCase()
+            .includes(q) ||
+          String(i.filePath || '')
+            .toLowerCase()
+            .includes(q)
       );
     }
 
@@ -513,11 +548,11 @@
     const f = isHistory ? state.historyFilter : state.filter;
     const c = isHistory ? state.historyCategoryFilter : state.categoryFilter;
 
-    const keepItems = all.filter((i) => (isHistory || i.status === 'done') && i.decision === 'keep');
-    const revItems = all.filter((i) => (isHistory || i.status === 'done') && i.decision === 'review');
-    const dupItems = all.filter((i) => Boolean(i.isDuplicate));
-    const localItems = isHistory ? [] : all.filter((i) => i.status === 'local');
-    const errItems = isHistory ? [] : all.filter((i) => i.status === 'error');
+    const keepItems = all.filter(i => (isHistory || i.status === 'done') && i.decision === 'keep');
+    const revItems = all.filter(i => (isHistory || i.status === 'done') && i.decision === 'review');
+    const dupItems = all.filter(i => Boolean(i.isDuplicate));
+    const localItems = isHistory ? [] : all.filter(i => i.status === 'local');
+    const errItems = isHistory ? [] : all.filter(i => i.status === 'error');
 
     els.countAll.textContent = String(all.length);
     els.countKeep.textContent = String(keepItems.length);
@@ -526,8 +561,14 @@
     els.countLocal.textContent = String(localItems.length);
     els.countError.textContent = String(errItems.length);
 
-    els.localFilterBtn.classList.toggle('hidden', isHistory || (localItems.length === 0 && f !== 'local'));
-    els.errorFilterBtn.classList.toggle('hidden', isHistory || (errItems.length === 0 && f !== 'error'));
+    els.localFilterBtn.classList.toggle(
+      'hidden',
+      isHistory || (localItems.length === 0 && f !== 'local')
+    );
+    els.errorFilterBtn.classList.toggle(
+      'hidden',
+      isHistory || (errItems.length === 0 && f !== 'error')
+    );
 
     els.analyzeLocalBtn.classList.toggle('hidden', isHistory || localItems.length === 0);
     els.retryFailedCount.textContent = String(errItems.length);
@@ -540,8 +581,16 @@
       btn.classList.toggle('active', btn.dataset.cat === c);
     }
 
-    const primaryMatched = all.filter((i) => matchesPrimaryFilter(i, f, isHistory));
-    const catCounts = { all: primaryMatched.length, nature: 0, people: 0, animals: 0, screenshot: 0, documents: 0, other: 0 };
+    const primaryMatched = all.filter(i => matchesPrimaryFilter(i, f, isHistory));
+    const catCounts = {
+      all: primaryMatched.length,
+      nature: 0,
+      people: 0,
+      animals: 0,
+      screenshot: 0,
+      documents: 0,
+      other: 0,
+    };
     for (const item of primaryMatched) {
       if (!isHistory && item.status !== 'done' && !item.decision) continue;
       const resolved = U.resolveCategory(item);
@@ -557,12 +606,14 @@
   }
 
   function renderSummary() {
-    const doneItems = state.items.filter((i) => i.status === 'done');
-    const keepCount = doneItems.filter((i) => i.decision === 'keep').length;
-    const revCount = doneItems.filter((i) => i.decision === 'review').length;
-    const activeCount = state.items.filter((i) => i.status === 'queued' || i.status === 'analyzing').length;
-    const errCount = state.items.filter((i) => i.status === 'error').length;
-    const localCount = state.items.filter((i) => i.status === 'local').length;
+    const doneItems = state.items.filter(i => i.status === 'done');
+    const keepCount = doneItems.filter(i => i.decision === 'keep').length;
+    const revCount = doneItems.filter(i => i.decision === 'review').length;
+    const activeCount = state.items.filter(
+      i => i.status === 'queued' || i.status === 'analyzing'
+    ).length;
+    const errCount = state.items.filter(i => i.status === 'error').length;
+    const localCount = state.items.filter(i => i.status === 'local').length;
     const totalDone = doneItems.length;
 
     els.summaryTotal.textContent = String(totalDone);
@@ -574,7 +625,9 @@
 
     const hasQueueActivity = activeCount > 0 || state.queueState.paused;
     els.queueControls.classList.toggle('hidden', !hasQueueActivity);
-    els.pauseResumeQueueBtn.textContent = state.queueState.paused ? t('queue.resume') : t('queue.pause');
+    els.pauseResumeQueueBtn.textContent = state.queueState.paused
+      ? t('queue.resume')
+      : t('queue.pause');
 
     if (state.queueState.paused) {
       els.summaryMetaText.textContent = t('summary.metaPaused', { n: activeCount });
@@ -583,9 +636,10 @@
     } else if (errCount > 0 && totalDone === 0) {
       els.summaryMetaText.textContent = t('summary.metaAllErr', { n: errCount });
     } else if (totalDone > 0) {
-      els.summaryMetaText.textContent = errCount > 0
-        ? t('summary.metaDoneErr', { done: totalDone, err: errCount })
-        : t('summary.metaDone');
+      els.summaryMetaText.textContent =
+        errCount > 0
+          ? t('summary.metaDoneErr', { done: totalDone, err: errCount })
+          : t('summary.metaDone');
     } else if (localCount > 0) {
       els.summaryMetaText.textContent = t('summary.metaLocal', { n: localCount });
     } else {
@@ -625,13 +679,13 @@
     checkbox.type = 'checkbox';
     checkbox.className = 'card-checkbox';
     checkbox.checked = isSelected;
-    checkbox.addEventListener('change', (e) => {
+    checkbox.addEventListener('change', e => {
       e.stopPropagation();
       if (checkbox.checked) targetSet.add(item.id);
       else targetSet.delete(item.id);
       renderAll();
     });
-    checkWrap.addEventListener('click', (e) => e.stopPropagation());
+    checkWrap.addEventListener('click', e => e.stopPropagation());
     checkWrap.appendChild(checkbox);
     imgWrap.appendChild(checkWrap);
 
@@ -651,7 +705,8 @@
     const badge = document.createElement('span');
     if (effectiveStatus === 'queued' || effectiveStatus === 'analyzing') {
       badge.className = 'badge loading';
-      badge.textContent = effectiveStatus === 'analyzing' ? t('card.badgeAnalyzing') : t('card.badgeQueued');
+      badge.textContent =
+        effectiveStatus === 'analyzing' ? t('card.badgeAnalyzing') : t('card.badgeQueued');
     } else if (effectiveStatus === 'local') {
       badge.className = 'badge local';
       badge.textContent = t('card.badgeLocal');
@@ -807,7 +862,10 @@
       delBtn.textContent = t('card.delete');
       delBtn.title = t('card.deleteTitle');
       delBtn.addEventListener('click', () => {
-        openDeleteConfirm([{ id: item.id, filePath: item.filePath, fileName: item.fileName }], isHistory ? 'history' : 'workspace');
+        openDeleteConfirm(
+          [{ id: item.id, filePath: item.filePath, fileName: item.fileName }],
+          isHistory ? 'history' : 'workspace'
+        );
       });
       actions.appendChild(delBtn);
     }
@@ -825,12 +883,15 @@
       return;
     }
     const selSet = currentSelectedSet();
-    const visibleSelected = visibleItems.filter((i) => selSet.has(i.id));
+    const visibleSelected = visibleItems.filter(i => selSet.has(i.id));
     els.bulkBar.classList.toggle('hidden', visibleSelected.length === 0);
     if (visibleSelected.length === 0) return;
 
     els.bulkCount.textContent = t('sel.count', { n: visibleSelected.length });
-    els.bulkCompareBtn.classList.toggle('hidden', visibleSelected.length < 2 || visibleSelected.length > 4);
+    els.bulkCompareBtn.classList.toggle(
+      'hidden',
+      visibleSelected.length < 2 || visibleSelected.length > 4
+    );
   }
 
   function renderWorkspace() {
@@ -850,22 +911,33 @@
 
     els.workspaceEmptyState.classList.add('hidden');
     els.workspacePaneBar.classList.remove('hidden');
-    els.workspaceResultHint.textContent = t('toolbar.showingCount', { shown: visible.length, total: state.items.length });
+    els.workspaceResultHint.textContent = t('toolbar.showingCount', {
+      shown: visible.length,
+      total: state.items.length,
+    });
 
-    const allVisSelected = visible.length > 0 && visible.every((i) => state.selectedIds.has(i.id));
+    const allVisSelected = visible.length > 0 && visible.every(i => state.selectedIds.has(i.id));
     els.selectAllWorkspaceBtn.textContent = allVisSelected ? t('sel.unall') : t('sel.all');
 
-    const extraDupCount = visible.filter((i) => i.isDuplicate && !i.dupRecommendedKeep).length;
-    els.selectExtraDuplicatesBtn.classList.toggle('hidden', state.filter !== 'duplicates' || extraDupCount === 0);
+    const extraDupCount = visible.filter(i => i.isDuplicate && !i.dupRecommendedKeep).length;
+    els.selectExtraDuplicatesBtn.classList.toggle(
+      'hidden',
+      state.filter !== 'duplicates' || extraDupCount === 0
+    );
     els.scanDuplicatesNowBtn.classList.toggle('hidden', state.items.length < 2);
-    els.organizeKeepBtn.classList.toggle('hidden', state.items.filter((i) => i.status === 'done' && i.decision === 'keep').length === 0);
+    els.organizeKeepBtn.classList.toggle(
+      'hidden',
+      state.items.filter(i => i.status === 'done' && i.decision === 'keep').length === 0
+    );
 
     els.cardsGrid.innerHTML = '';
     if (visible.length === 0) {
       els.workspaceNoMatch.classList.remove('hidden');
       els.cardsGrid.classList.add('hidden');
-      els.workspaceNoMatchTitle.textContent = state.filter === 'duplicates' ? t('gallery.noDupTitle') : t('gallery.noMatchTitle');
-      els.workspaceNoMatchDesc.textContent = state.filter === 'duplicates' ? t('gallery.noDupDesc') : t('gallery.noMatchDesc');
+      els.workspaceNoMatchTitle.textContent =
+        state.filter === 'duplicates' ? t('gallery.noDupTitle') : t('gallery.noMatchTitle');
+      els.workspaceNoMatchDesc.textContent =
+        state.filter === 'duplicates' ? t('gallery.noDupDesc') : t('gallery.noMatchDesc');
       renderBulkBar([]);
       return;
     }
@@ -897,20 +969,29 @@
 
     els.historyEmptyState.classList.add('hidden');
     els.historyPaneBar.classList.remove('hidden');
-    els.historyResultHint.textContent = t('toolbar.showingCount', { shown: visible.length, total: state.historyItems.length });
+    els.historyResultHint.textContent = t('toolbar.showingCount', {
+      shown: visible.length,
+      total: state.historyItems.length,
+    });
 
-    const allVisSelected = visible.length > 0 && visible.every((i) => state.historySelectedIds.has(i.id));
+    const allVisSelected =
+      visible.length > 0 && visible.every(i => state.historySelectedIds.has(i.id));
     els.selectAllHistoryBtn.textContent = allVisSelected ? t('sel.unall') : t('sel.all');
 
-    const extraDupCount = visible.filter((i) => i.isDuplicate && !i.dupRecommendedKeep).length;
-    els.selectExtraHistoryDupBtn.classList.toggle('hidden', state.historyFilter !== 'duplicates' || extraDupCount === 0);
+    const extraDupCount = visible.filter(i => i.isDuplicate && !i.dupRecommendedKeep).length;
+    els.selectExtraHistoryDupBtn.classList.toggle(
+      'hidden',
+      state.historyFilter !== 'duplicates' || extraDupCount === 0
+    );
 
     els.historyCardsGrid.innerHTML = '';
     if (visible.length === 0) {
       els.historyNoMatch.classList.remove('hidden');
       els.historyCardsGrid.classList.add('hidden');
-      els.historyNoMatchTitle.textContent = state.historyFilter === 'duplicates' ? t('gallery.noDupTitle') : t('gallery.noMatchTitle');
-      els.historyNoMatchDesc.textContent = state.historyFilter === 'duplicates' ? t('gallery.noDupDesc') : t('gallery.noMatchDesc');
+      els.historyNoMatchTitle.textContent =
+        state.historyFilter === 'duplicates' ? t('gallery.noDupTitle') : t('gallery.noMatchTitle');
+      els.historyNoMatchDesc.textContent =
+        state.historyFilter === 'duplicates' ? t('gallery.noDupDesc') : t('gallery.noMatchDesc');
       renderBulkBar([]);
       return;
     }
@@ -919,7 +1000,9 @@
     els.historyCardsGrid.classList.remove('hidden');
     const frag = document.createDocumentFragment();
     for (const item of visible) {
-      frag.appendChild(buildPhotoCard({ ...item, status: 'done' }, { isHistory: true, visibleList: visible }));
+      frag.appendChild(
+        buildPhotoCard({ ...item, status: 'done' }, { isHistory: true, visibleList: visible })
+      );
     }
     els.historyCardsGrid.appendChild(frag);
     renderBulkBar(visible);
@@ -973,7 +1056,9 @@
 
     if (!silent) {
       if (res.groupCount > 0) {
-        showNotice(t('notice.dupFound', { count: res.duplicateCount, groups: res.groupCount }), { type: 'warn' });
+        showNotice(t('notice.dupFound', { count: res.duplicateCount, groups: res.groupCount }), {
+          type: 'warn',
+        });
       } else {
         showNotice(t('notice.dupNone'), { type: 'success' });
       }
@@ -1013,7 +1098,14 @@
       showNotice(t('notice.missingKey'), { type: 'warn', showSettings: true });
     } else if (Array.isArray(result.rejected) && result.rejected.length > 0) {
       const first = result.rejected[0];
-      showNotice(t('notice.rejected', { n: result.rejected.length, name: first.fileName, reason: first.reason }), { type: 'error' });
+      showNotice(
+        t('notice.rejected', {
+          n: result.rejected.length,
+          name: first.fileName,
+          reason: first.reason,
+        }),
+        { type: 'error' }
+      );
     } else if (result.skippedDuplicates > 0) {
       showNotice(t('notice.skippedDup', { n: result.skippedDuplicates }), { type: 'info' });
     }
@@ -1032,7 +1124,7 @@
   }
 
   async function handleRetryItem(itemId) {
-    const item = state.items.find((i) => i.id === itemId);
+    const item = state.items.find(i => i.id === itemId);
     if (item) {
       item.status = 'queued';
       item.errorCode = null;
@@ -1046,7 +1138,7 @@
   }
 
   async function handleRetryFailed() {
-    const errorItems = state.items.filter((i) => i.status === 'error');
+    const errorItems = state.items.filter(i => i.status === 'error');
     if (errorItems.length === 0) {
       showNotice(t('notice.retryNone'), { type: 'info' });
       return;
@@ -1055,7 +1147,10 @@
     try {
       const res = await api.retryFailed();
       if (!res?.ok) {
-        showNotice(res?.message || t('notice.retryErr'), { type: 'error', showSettings: res?.errorCode === 'MISSING_KEY' });
+        showNotice(res?.message || t('notice.retryErr'), {
+          type: 'error',
+          showSettings: res?.errorCode === 'MISSING_KEY',
+        });
         return;
       }
       for (const item of errorItems) {
@@ -1074,7 +1169,10 @@
   async function handleAnalyzeLocal() {
     const res = await api.analyzeLocal();
     if (!res?.ok) {
-      showNotice(res?.message || t('notice.missingKey'), { type: 'warn', showSettings: res?.errorCode === 'MISSING_KEY' });
+      showNotice(res?.message || t('notice.missingKey'), {
+        type: 'warn',
+        showSettings: res?.errorCode === 'MISSING_KEY',
+      });
       return;
     }
     if (res.count > 0) {
@@ -1084,15 +1182,18 @@
 
   /* ==================== DELETE CONFIRM ==================== */
   function openDeleteConfirm(itemsToDelete, scope) {
-    const cleanItems = (Array.isArray(itemsToDelete) ? itemsToDelete : []).filter((i) => i && i.filePath);
+    const cleanItems = (Array.isArray(itemsToDelete) ? itemsToDelete : []).filter(
+      i => i && i.filePath
+    );
     if (cleanItems.length === 0) return;
     state.pendingDeleteRequest = { items: cleanItems, scope };
     const count = cleanItems.length;
-    els.deleteConfirmDesc.textContent = count === 1
-      ? t('del.single', { name: cleanItems[0].fileName || t('card.defaultName') })
-      : t('del.multi', { n: count });
+    els.deleteConfirmDesc.textContent =
+      count === 1
+        ? t('del.single', { name: cleanItems[0].fileName || t('card.defaultName') })
+        : t('del.multi', { n: count });
 
-    const preview = cleanItems.slice(0, 8).map((i) => `• ${i.fileName || i.filePath}`);
+    const preview = cleanItems.slice(0, 8).map(i => `• ${i.fileName || i.filePath}`);
     if (cleanItems.length > 8) preview.push(t('del.more', { n: cleanItems.length - 8 }));
     els.deleteConfirmFilesList.textContent = preview.join('\n');
     els.deleteConfirmModal.classList.remove('hidden');
@@ -1112,16 +1213,17 @@
     els.confirmDeleteBtn.disabled = true;
     try {
       const res = await api.deleteFiles({
-        items: req.items.map((i) => ({ id: i.id, filePath: i.filePath }))
+        items: req.items.map(i => ({ id: i.id, filePath: i.filePath })),
       });
 
       const deletedIdSet = new Set(res?.deletedIds || []);
       const deletedPathSet = new Set((res?.deletedPaths || []).map(U.normalizePathKey));
-      const isDeleted = (item) =>
-        deletedIdSet.has(item.id) || (item.filePath && deletedPathSet.has(U.normalizePathKey(item.filePath)));
+      const isDeleted = item =>
+        deletedIdSet.has(item.id) ||
+        (item.filePath && deletedPathSet.has(U.normalizePathKey(item.filePath)));
 
-      state.items = state.items.filter((i) => !isDeleted(i));
-      state.historyItems = state.historyItems.filter((i) => !isDeleted(i));
+      state.items = state.items.filter(i => !isDeleted(i));
+      state.historyItems = state.historyItems.filter(i => !isDeleted(i));
       for (const id of deletedIdSet) {
         state.selectedIds.delete(id);
         state.historySelectedIds.delete(id);
@@ -1142,7 +1244,14 @@
       if (deletedCount > 0 && failedCount === 0) {
         showNotice(t('notice.delOk', { n: deletedCount }), { type: 'success' });
       } else if (deletedCount > 0 && failedCount > 0) {
-        showNotice(t('notice.delPartial', { ok: deletedCount, fail: failedCount, msg: res.failed[0].message }), { type: 'warn' });
+        showNotice(
+          t('notice.delPartial', {
+            ok: deletedCount,
+            fail: failedCount,
+            msg: res.failed[0].message,
+          }),
+          { type: 'warn' }
+        );
       } else {
         showNotice(res?.failed?.[0]?.message || t('notice.delErr'), { type: 'error' });
       }
@@ -1155,9 +1264,13 @@
   async function openDetailModal(item, visibleList = [], isHistory = false) {
     if (!item) return;
     state.activeDetailItem = item;
-    state.activeDetailList = visibleList.length ? visibleList : (isHistory ? state.historyItems : state.items);
+    state.activeDetailList = visibleList.length
+      ? visibleList
+      : isHistory
+        ? state.historyItems
+        : state.items;
 
-    const idx = state.activeDetailList.findIndex((i) => i.id === item.id);
+    const idx = state.activeDetailList.findIndex(i => i.id === item.id);
     els.detailPrevBtn.disabled = idx <= 0;
     els.detailNextBtn.disabled = idx === -1 || idx >= state.activeDetailList.length - 1;
 
@@ -1167,7 +1280,8 @@
 
     const isDone = isHistory || item.status === 'done';
     const decisionLabel = item.decision === 'review' ? t('card.badgeReview') : t('card.badgeKeep');
-    els.detailReasonBox.className = 'status-box' + (item.decision === 'keep' ? ' ok' : item.decision === 'review' ? ' warn' : '');
+    els.detailReasonBox.className =
+      'status-box' + (item.decision === 'keep' ? ' ok' : item.decision === 'review' ? ' warn' : '');
     els.detailReasonBox.textContent = isDone
       ? t('detail.suggest', { dec: decisionLabel, reason: item.reason || t('card.doneFallback') })
       : t('card.localHint');
@@ -1184,20 +1298,34 @@
       { label: t('detail.cat'), value: isDone ? t('cat.' + U.resolveCategory(item)) : '—' },
       { label: t('detail.quality'), value: isDone ? q.label : t('card.localQuality') },
       { label: t('detail.size'), value: U.formatBytes(item.fileSize) },
-      { label: t('detail.dims'), value: item.originalWidth && item.originalHeight ? `${item.originalWidth} × ${item.originalHeight} px` : '—' },
+      {
+        label: t('detail.dims'),
+        value:
+          item.originalWidth && item.originalHeight
+            ? `${item.originalWidth} × ${item.originalHeight} px`
+            : '—',
+      },
       { label: t('detail.model'), value: item.model || 'Gemini' },
-      { label: t('detail.date'), value: U.formatDate(item.analyzedAt || item.addedAt, state.prefs.lang) },
+      {
+        label: t('detail.date'),
+        value: U.formatDate(item.analyzedAt || item.addedAt, state.prefs.lang),
+      },
       {
         label: t('detail.dup'),
         value: item.isDuplicate
           ? t('detail.dupYes', {
               id: item.dupGroupId,
-              type: item.dupType === 'exact' ? t('card.dupExact') : item.dupType === 'mixed' ? t('card.dupMixed') : t('card.dupSimilar'),
-              keep: item.dupRecommendedKeep ? t('detail.dupBest') : ''
+              type:
+                item.dupType === 'exact'
+                  ? t('card.dupExact')
+                  : item.dupType === 'mixed'
+                    ? t('card.dupMixed')
+                    : t('card.dupSimilar'),
+              keep: item.dupRecommendedKeep ? t('detail.dupBest') : '',
             })
-          : t('detail.dupUnique')
+          : t('detail.dupUnique'),
       },
-      { label: t('detail.path'), value: item.filePath || '—' }
+      { label: t('detail.path'), value: item.filePath || '—' },
     ];
 
     els.detailMetaGrid.innerHTML = '';
@@ -1227,10 +1355,14 @@
 
   function stepDetail(delta) {
     if (!state.activeDetailItem || !state.activeDetailList.length) return;
-    const idx = state.activeDetailList.findIndex((i) => i.id === state.activeDetailItem.id);
+    const idx = state.activeDetailList.findIndex(i => i.id === state.activeDetailItem.id);
     const nextIdx = idx + delta;
     if (nextIdx >= 0 && nextIdx < state.activeDetailList.length) {
-      openDetailModal(state.activeDetailList[nextIdx], state.activeDetailList, state.view === 'history');
+      openDetailModal(
+        state.activeDetailList[nextIdx],
+        state.activeDetailList,
+        state.view === 'history'
+      );
     }
   }
 
@@ -1247,7 +1379,7 @@
 
     Object.assign(item, patch, { userOverridden: true });
     for (const arr of [state.items, state.historyItems]) {
-      const target = arr.find((i) => i.id === item.id);
+      const target = arr.find(i => i.id === item.id);
       if (target) Object.assign(target, patch, { userOverridden: true });
     }
     els.overrideKeepBtn.classList.toggle('active', item.decision === 'keep');
@@ -1274,7 +1406,9 @@
         img.alt = item.fileName || '';
         imgWrap.appendChild(img);
         if (item.filePath) {
-          api.getDetailPreview(item.filePath).then((hi) => { if (hi) img.src = hi; });
+          api.getDetailPreview(item.filePath).then(hi => {
+            if (hi) img.src = hi;
+          });
         }
       }
       card.appendChild(imgWrap);
@@ -1330,13 +1464,16 @@
 
       const btns = document.createElement('div');
       btns.className = 'modal-actions';
-      const others = itemsToCompare.filter((x) => x.id !== item.id);
+      const others = itemsToCompare.filter(x => x.id !== item.id);
       const keepBtn = document.createElement('button');
       keepBtn.type = 'button';
       keepBtn.className = 'btn-primary';
       keepBtn.textContent = t('compare.keepOnly');
       keepBtn.addEventListener('click', () => {
-        openDeleteConfirm(others.map((o) => ({ id: o.id, filePath: o.filePath, fileName: o.fileName })), scope);
+        openDeleteConfirm(
+          others.map(o => ({ id: o.id, filePath: o.filePath, fileName: o.fileName })),
+          scope
+        );
       });
       btns.appendChild(keepBtn);
 
@@ -1345,7 +1482,10 @@
       delBtn.className = 'btn-danger-soft';
       delBtn.textContent = t('compare.deleteThis');
       delBtn.addEventListener('click', () => {
-        openDeleteConfirm([{ id: item.id, filePath: item.filePath, fileName: item.fileName }], scope);
+        openDeleteConfirm(
+          [{ id: item.id, filePath: item.filePath, fileName: item.fileName }],
+          scope
+        );
       });
       btns.appendChild(delBtn);
       card.appendChild(btns);
@@ -1358,7 +1498,7 @@
   function openCompareForGroup(groupId, isHistory = false) {
     const source = isHistory ? state.historyItems : state.items;
     const members = source
-      .filter((i) => i.dupGroupId === groupId)
+      .filter(i => i.dupGroupId === groupId)
       .sort((a, b) => (b.dupRecommendedKeep ? 1 : 0) - (a.dupRecommendedKeep ? 1 : 0));
     if (members.length >= 2) {
       openCompareItems(members, isHistory ? 'history' : 'workspace');
@@ -1394,11 +1534,11 @@
       const res = await api.organizeFiles({
         mode: state.organizeMode,
         groupByCategory: els.orgGroupByCatCheck.checked,
-        items: items.map((i) => ({ id: i.id, filePath: i.filePath, category: U.resolveCategory(i) }))
+        items: items.map(i => ({ id: i.id, filePath: i.filePath, category: U.resolveCategory(i) })),
       });
       if (res?.canceled) return;
       if (Array.isArray(res.movedUpdates) && res.movedUpdates.length > 0) {
-        const byId = new Map(res.movedUpdates.map((u) => [u.id, u]));
+        const byId = new Map(res.movedUpdates.map(u => [u.id, u]));
         for (const arr of [state.items, state.historyItems]) {
           for (const item of arr) {
             const u = byId.get(item.id);
@@ -1413,9 +1553,18 @@
       closeOrganizeModal();
       const actionLabel = res.mode === 'move' ? t('org.moved') : t('org.copied');
       if (res.failed?.length) {
-        showNotice(t('org.partial', { ok: res.processed, fail: res.failed.length, msg: res.failed[0].message }), { type: 'warn' });
+        showNotice(
+          t('org.partial', {
+            ok: res.processed,
+            fail: res.failed.length,
+            msg: res.failed[0].message,
+          }),
+          { type: 'warn' }
+        );
       } else {
-        showNotice(t('org.done', { action: actionLabel, n: res.processed, dest: res.destRoot }), { type: 'success' });
+        showNotice(t('org.done', { action: actionLabel, n: res.processed, dest: res.destRoot }), {
+          type: 'success',
+        });
       }
     } finally {
       els.confirmOrganizeBtn.disabled = false;
@@ -1426,7 +1575,10 @@
     const scope = state.view === 'history' ? 'history' : 'workspace';
     const res = await api.exportResults({ scope, format: 'csv' });
     if (res?.ok && !res.canceled) {
-      showNotice(t('notice.exportOk', { n: res.count, fmt: res.format.toUpperCase(), path: res.filePath }), { type: 'success' });
+      showNotice(
+        t('notice.exportOk', { n: res.count, fmt: res.format.toUpperCase(), path: res.filePath }),
+        { type: 'success' }
+      );
     }
   }
 
@@ -1448,7 +1600,9 @@
     els.goWorkspaceFromHowBtn.addEventListener('click', () => switchView('workspace'));
 
     els.themeToggleBtn.addEventListener('click', cycleTheme);
-    els.langToggleBtn.addEventListener('click', () => applyLanguage(state.prefs.lang === 'ar' ? 'en' : 'ar'));
+    els.langToggleBtn.addEventListener('click', () =>
+      applyLanguage(state.prefs.lang === 'ar' ? 'en' : 'ar')
+    );
     systemDarkMq.addEventListener('change', () => {
       if (state.prefs.themeMode === 'system') applyTheme('system', { persist: false });
     });
@@ -1465,11 +1619,13 @@
         const nextFilter = btn.dataset.filter || 'all';
         if (state.view === 'history') {
           state.historyFilter = nextFilter;
-          if (nextFilter === 'duplicates') await scanDuplicatesForScope('history', { silent: false });
+          if (nextFilter === 'duplicates')
+            await scanDuplicatesForScope('history', { silent: false });
           else renderAll();
         } else {
           state.filter = nextFilter;
-          if (nextFilter === 'duplicates') await scanDuplicatesForScope('workspace', { silent: false });
+          if (nextFilter === 'duplicates')
+            await scanDuplicatesForScope('workspace', { silent: false });
           else renderAll();
         }
       });
@@ -1545,17 +1701,17 @@
       renderAll();
     });
 
-    const toggleSelectAll = (scope) => {
+    const toggleSelectAll = scope => {
       const visible = getFilteredItems(scope);
       const selSet = scope === 'history' ? state.historySelectedIds : state.selectedIds;
-      const allSelected = visible.length > 0 && visible.every((i) => selSet.has(i.id));
+      const allSelected = visible.length > 0 && visible.every(i => selSet.has(i.id));
       for (const item of visible) {
         if (allSelected) selSet.delete(item.id);
         else selSet.add(item.id);
       }
       renderAll();
     };
-    const selectExtraDup = (scope) => {
+    const selectExtraDup = scope => {
       const visible = getFilteredItems(scope);
       const selSet = scope === 'history' ? state.historySelectedIds : state.selectedIds;
       for (const item of visible) {
@@ -1567,9 +1723,11 @@
 
     els.selectAllWorkspaceBtn.addEventListener('click', () => toggleSelectAll('workspace'));
     els.selectExtraDuplicatesBtn.addEventListener('click', () => selectExtraDup('workspace'));
-    els.scanDuplicatesNowBtn.addEventListener('click', () => scanDuplicatesForScope('workspace', { silent: false }));
+    els.scanDuplicatesNowBtn.addEventListener('click', () =>
+      scanDuplicatesForScope('workspace', { silent: false })
+    );
     els.organizeKeepBtn.addEventListener('click', () => {
-      const keeps = state.items.filter((i) => i.status === 'done' && i.decision === 'keep');
+      const keeps = state.items.filter(i => i.status === 'done' && i.decision === 'keep');
       openOrganizeModal(keeps);
     });
     els.selectAllHistoryBtn.addEventListener('click', () => toggleSelectAll('history'));
@@ -1581,18 +1739,18 @@
     });
     els.bulkCompareBtn.addEventListener('click', () => {
       const visible = getFilteredItems(state.view);
-      const sel = visible.filter((i) => currentSelectedSet().has(i.id));
+      const sel = visible.filter(i => currentSelectedSet().has(i.id));
       openCompareItems(sel, state.view);
     });
     els.bulkOrganizeBtn.addEventListener('click', () => {
       const visible = getFilteredItems(state.view);
-      const sel = visible.filter((i) => currentSelectedSet().has(i.id));
+      const sel = visible.filter(i => currentSelectedSet().has(i.id));
       openOrganizeModal(sel);
     });
     els.bulkDeleteBtn.addEventListener('click', () => {
       // Only delete currently visible selected items to prevent accidental deletion of hidden items
       const visible = getFilteredItems(state.view);
-      const sel = visible.filter((i) => currentSelectedSet().has(i.id));
+      const sel = visible.filter(i => currentSelectedSet().has(i.id));
       openDeleteConfirm(sel, state.view);
     });
 
@@ -1616,23 +1774,23 @@
     });
 
     // Full-window drag and drop (files AND folders!)
-    document.addEventListener('dragenter', (e) => {
+    document.addEventListener('dragenter', e => {
       e.preventDefault();
       state.dragDepth += 1;
       els.dropOverlay.classList.remove('hidden');
     });
-    document.addEventListener('dragover', (e) => e.preventDefault());
-    document.addEventListener('dragleave', (e) => {
+    document.addEventListener('dragover', e => e.preventDefault());
+    document.addEventListener('dragleave', e => {
       e.preventDefault();
       state.dragDepth = Math.max(0, state.dragDepth - 1);
       if (state.dragDepth === 0) els.dropOverlay.classList.add('hidden');
     });
-    document.addEventListener('drop', async (e) => {
+    document.addEventListener('drop', async e => {
       e.preventDefault();
       state.dragDepth = 0;
       els.dropOverlay.classList.add('hidden');
       const files = Array.from(e.dataTransfer?.files || []);
-      const paths = files.map((f) => api.getPathForFile(f)).filter(Boolean);
+      const paths = files.map(f => api.getPathForFile(f)).filter(Boolean);
       if (paths.length > 0) {
         await ingestPaths(paths, state.settings.hasKey ? 'analyze' : 'duplicates');
       } else {
@@ -1642,7 +1800,9 @@
 
     // Settings modal
     els.closeSettingsBtn.addEventListener('click', closeSettingsModal);
-    els.settingsModal.addEventListener('click', (e) => { if (e.target === els.settingsModal) closeSettingsModal(); });
+    els.settingsModal.addEventListener('click', e => {
+      if (e.target === els.settingsModal) closeSettingsModal();
+    });
     for (const btn of els.settingsTabBtns) {
       btn.addEventListener('click', () => switchSettingsTab(btn.dataset.settingsTab));
     }
@@ -1663,7 +1823,10 @@
           els.updateStatus.textContent = t('update.noRelease');
         } else if (r.isNewer) {
           els.updateStatus.className = 'status-box ok';
-          els.updateStatus.textContent = t('update.available', { latest: r.latest, current: r.current });
+          els.updateStatus.textContent = t('update.available', {
+            latest: r.latest,
+            current: r.current,
+          });
           els.updateOpenBtn.classList.remove('hidden');
         } else {
           els.updateStatus.className = 'status-box ok';
@@ -1703,7 +1866,10 @@
       setSettingsFeedback(t('settings.testing'), 'info');
       try {
         const res = await api.testApiKey(candidate || undefined);
-        setSettingsFeedback(res?.message || (res?.ok ? t('settings.testOk') : t('settings.testErr')), res?.ok ? 'ok' : 'err');
+        setSettingsFeedback(
+          res?.message || (res?.ok ? t('settings.testOk') : t('settings.testErr')),
+          res?.ok ? 'ok' : 'err'
+        );
       } finally {
         els.testKeyBtn.disabled = false;
       }
@@ -1730,7 +1896,7 @@
         dupSensitivity: els.prefSensitivitySelect.value,
         preferredModel: els.prefModelSelect.value,
         autoAnalyze: els.prefAutoAnalyzeCheck.checked,
-        maxHistoryItems: Number(els.prefMaxHistoryInput.value) || 1000
+        maxHistoryItems: Number(els.prefMaxHistoryInput.value) || 1000,
       });
       state.prefs = { ...state.prefs, ...updated };
       showNotice(t('prefs.savedNotice'), { type: 'success' });
@@ -1749,12 +1915,18 @@
     // Detail modal
     els.closeDetailBtn.addEventListener('click', closeDetailModal);
     els.closeDetailFooterBtn.addEventListener('click', closeDetailModal);
-    els.detailModal.addEventListener('click', (e) => { if (e.target === els.detailModal) closeDetailModal(); });
+    els.detailModal.addEventListener('click', e => {
+      if (e.target === els.detailModal) closeDetailModal();
+    });
     els.detailPrevBtn.addEventListener('click', () => stepDetail(-1));
     els.detailNextBtn.addEventListener('click', () => stepDetail(1));
     els.overrideKeepBtn.addEventListener('click', () => applyManualOverride({ decision: 'keep' }));
-    els.overrideReviewBtn.addEventListener('click', () => applyManualOverride({ decision: 'review' }));
-    els.overrideCategorySelect.addEventListener('change', () => applyManualOverride({ category: els.overrideCategorySelect.value }));
+    els.overrideReviewBtn.addEventListener('click', () =>
+      applyManualOverride({ decision: 'review' })
+    );
+    els.overrideCategorySelect.addEventListener('change', () =>
+      applyManualOverride({ category: els.overrideCategorySelect.value })
+    );
     els.revealFileBtn.addEventListener('click', async () => {
       if (!state.activeDetailItem?.filePath) return;
       const res = await api.revealInFolder(state.activeDetailItem.filePath);
@@ -1772,12 +1944,16 @@
     // Compare modal
     els.closeCompareBtn.addEventListener('click', closeCompareModal);
     els.closeCompareFooterBtn.addEventListener('click', closeCompareModal);
-    els.compareModal.addEventListener('click', (e) => { if (e.target === els.compareModal) closeCompareModal(); });
+    els.compareModal.addEventListener('click', e => {
+      if (e.target === els.compareModal) closeCompareModal();
+    });
 
     // Organize modal
     els.closeOrganizeBtn.addEventListener('click', closeOrganizeModal);
     els.cancelOrganizeBtn.addEventListener('click', closeOrganizeModal);
-    els.organizeModal.addEventListener('click', (e) => { if (e.target === els.organizeModal) closeOrganizeModal(); });
+    els.organizeModal.addEventListener('click', e => {
+      if (e.target === els.organizeModal) closeOrganizeModal();
+    });
     for (const btn of els.orgModeBtns) {
       btn.addEventListener('click', () => {
         state.organizeMode = btn.dataset.orgMode === 'move' ? 'move' : 'copy';
@@ -1790,10 +1966,12 @@
     els.confirmDeleteBtn.addEventListener('click', executePendingDelete);
     els.cancelDeleteBtn.addEventListener('click', closeDeleteConfirm);
     els.closeDeleteModalBtn.addEventListener('click', closeDeleteConfirm);
-    els.deleteConfirmModal.addEventListener('click', (e) => { if (e.target === els.deleteConfirmModal) closeDeleteConfirm(); });
+    els.deleteConfirmModal.addEventListener('click', e => {
+      if (e.target === els.deleteConfirmModal) closeDeleteConfirm();
+    });
 
     // Keyboard shortcuts
-    document.addEventListener('keydown', (e) => {
+    document.addEventListener('keydown', e => {
       const tag = document.activeElement?.tagName;
       const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
@@ -1814,21 +1992,25 @@
       }
 
       if (typing || state.view === 'how') return;
-      if (!els.settingsModal.classList.contains('hidden') || !els.deleteConfirmModal.classList.contains('hidden')) return;
+      if (
+        !els.settingsModal.classList.contains('hidden') ||
+        !els.deleteConfirmModal.classList.contains('hidden')
+      )
+        return;
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
         e.preventDefault();
         toggleSelectAll(state.view);
       } else if (e.key === 'Delete') {
         const visible = getFilteredItems(state.view);
-        const sel = visible.filter((i) => currentSelectedSet().has(i.id));
+        const sel = visible.filter(i => currentSelectedSet().has(i.id));
         if (sel.length > 0) openDeleteConfirm(sel, state.view);
       }
     });
 
-    api.onAnalysisUpdate((update) => {
+    api.onAnalysisUpdate(update => {
       if (!update?.id) return;
-      const idx = state.items.findIndex((i) => i.id === update.id);
+      const idx = state.items.findIndex(i => i.id === update.id);
       if (idx === -1) return;
       state.items[idx] = { ...state.items[idx], ...update };
       if (update.status === 'done') {
@@ -1838,7 +2020,7 @@
     });
 
     if (typeof api.onQueueState === 'function') {
-      api.onQueueState((qState) => {
+      api.onQueueState(qState => {
         state.queueState = qState || state.queueState;
         if (qState?.paused && qState.pauseReason === 'INVALID_KEY') {
           showNotice(t('queue.pausedInvalidKey'), { type: 'error', showSettings: true });
@@ -1856,7 +2038,7 @@
       const [info, prefs, modelData] = await Promise.all([
         api.getAppInfo(),
         api.getPrefs ? api.getPrefs() : null,
-        api.getModels ? api.getModels() : null
+        api.getModels ? api.getModels() : null,
       ]);
       if (info?.version) {
         if (els.sidebarVersion) els.sidebarVersion.textContent = 'v' + info.version;

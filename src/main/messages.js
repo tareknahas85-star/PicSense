@@ -22,10 +22,12 @@ const MESSAGES = {
     keyTestFailed: 'تعذر التحقق من مفتاح Gemini API.',
     keyEnterFirst: 'أدخل مفتاح Gemini API أولاً للاختبار.',
     keyTestOk: 'تم التحقق من المفتاح بنجاح — الاتصال بـ Gemini ({model}) جاهز.',
-    missingKey: 'لم يتم إعداد مفتاح Gemini API بعد. افتح الإعدادات لإضافة المفتاح المجاني ثم أعد المحاولة.',
+    missingKey:
+      'لم يتم إعداد مفتاح Gemini API بعد. افتح الإعدادات لإضافة المفتاح المجاني ثم أعد المحاولة.',
     missingKeyShort: 'لم يتم إعداد مفتاح Gemini API بعد. افتح الإعدادات لإضافة المفتاح المجاني.',
     invalidKey: 'مفتاح Gemini API غير صالح أو مرفوض. تأكد من المفتاح في الإعدادات.',
-    modelNotFound: 'النموذج المطلوب غير متاح لهذا المفتاح (404){detail}. جرّب اختيار نموذج آخر من الإعدادات.',
+    modelNotFound:
+      'النموذج المطلوب غير متاح لهذا المفتاح (404){detail}. جرّب اختيار نموذج آخر من الإعدادات.',
     rateLimit: 'تم تجاوز الحد المجاني لطلبات Gemini (429). انتظر قليلاً ثم أعد المحاولة.',
     serverError: 'خادم Gemini يواجه ضغطاً مؤقتاً حالياً. حاول مجدداً بعد لحظات.',
     apiError: 'تعذر إتمام التحليل من Gemini (رمز {status}){detail}',
@@ -47,10 +49,12 @@ const MESSAGES = {
     trashFailed: 'تعذر نقل الصورة إلى سلة المحذوفات.',
     fileMissingOnDisk: 'الملف لم يعد موجوداً في هذا المسار.',
     defaultPhotoName: 'صورة',
-    queuePausedInvalidKey: 'تم إيقاف التحليل مؤقتاً بسبب رفض مفتاح Gemini API. صحّح المفتاح من الإعدادات ثم اضغط «استئناف».',
-    queuePausedRateLimit: 'تم إيقاف التحليل مؤقتاً بسبب تكرر حد الطلبات (429). انتظر قليلاً ثم اضغط «استئناف».',
+    queuePausedInvalidKey:
+      'تم إيقاف التحليل مؤقتاً بسبب رفض مفتاح Gemini API. صحّح المفتاح من الإعدادات ثم اضغط «استئناف».',
+    queuePausedRateLimit:
+      'تم إيقاف التحليل مؤقتاً بسبب تكرر حد الطلبات (429). انتظر قليلاً ثم اضغط «استئناف».',
     organizeFailed: 'تعذر نقل/نسخ الملف.',
-    alreadyAdded: 'هذه الصورة مضافة مسبقاً في مساحة الصور.'
+    alreadyAdded: 'هذه الصورة مضافة مسبقاً في مساحة الصور.',
   },
   en: {
     appTitle: 'PicSense — Smart Photo Triage',
@@ -73,10 +77,12 @@ const MESSAGES = {
     keyTestFailed: 'Could not verify the Gemini API key.',
     keyEnterFirst: 'Enter a Gemini API key first to test.',
     keyTestOk: 'API key verified — Gemini ({model}) is ready.',
-    missingKey: 'Gemini API key is not configured yet. Open Settings to add your free key, then retry.',
+    missingKey:
+      'Gemini API key is not configured yet. Open Settings to add your free key, then retry.',
     missingKeyShort: 'Gemini API key is not configured yet. Open Settings to add your free key.',
     invalidKey: 'Gemini API key is invalid or rejected. Check your key in Settings.',
-    modelNotFound: 'Requested model is unavailable for this key (404){detail}. Try another model in Settings.',
+    modelNotFound:
+      'Requested model is unavailable for this key (404){detail}. Try another model in Settings.',
     rateLimit: 'Gemini free-tier rate limit reached (429). Wait a moment and retry.',
     serverError: 'Gemini server is temporarily busy. Please try again shortly.',
     apiError: 'Gemini request failed (status {status}){detail}',
@@ -98,11 +104,13 @@ const MESSAGES = {
     trashFailed: 'Could not move file to the Recycle Bin.',
     fileMissingOnDisk: 'This file no longer exists at its path.',
     defaultPhotoName: 'Photo',
-    queuePausedInvalidKey: 'Analysis paused because your Gemini API key was rejected. Fix it in Settings, then click Resume.',
-    queuePausedRateLimit: 'Analysis paused after repeated rate limits (429). Wait a bit, then click Resume.',
+    queuePausedInvalidKey:
+      'Analysis paused because your Gemini API key was rejected. Fix it in Settings, then click Resume.',
+    queuePausedRateLimit:
+      'Analysis paused after repeated rate limits (429). Wait a bit, then click Resume.',
     organizeFailed: 'Could not copy/move file.',
-    alreadyAdded: 'This photo is already in the workspace.'
-  }
+    alreadyAdded: 'This photo is already in the workspace.',
+  },
 };
 
 function normalizeLang(lang) {

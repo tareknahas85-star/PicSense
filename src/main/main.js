@@ -2,7 +2,16 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { pathToFileURL } = require('url');
-const { app, BrowserWindow, ipcMain, dialog, shell, session, Menu, nativeTheme } = require('electron');
+const {
+  app,
+  BrowserWindow,
+  ipcMain,
+  dialog,
+  shell,
+  session,
+  Menu,
+  nativeTheme,
+} = require('electron');
 
 // Allow isolated userData path during automated testing
 const isIsolatedTest = Boolean(process.env.PICSENSE_USER_DATA_DIR);
@@ -21,7 +30,7 @@ const {
   clearHistory,
   hasKnownPath,
   flushHistory,
-  getHistoryPath
+  getHistoryPath,
 } = require('./historyStore');
 const {
   ALLOWED_EXTENSIONS,
@@ -29,14 +38,14 @@ const {
   collectImagePaths,
   inspectAndThumb,
   findDuplicateGroups,
-  getDetailPreview
+  getDetailPreview,
 } = require('./imageProcessor');
 const {
   testApiKeyWithGemini,
   GEMINI_MODEL,
   GEMINI_CANDIDATE_MODELS,
   VALID_CATEGORIES,
-  PicSenseError
+  PicSenseError,
 } = require('./geminiService');
 const { AnalysisQueue } = require('./analysisQueue');
 const { checkLatest, isAllowedReleaseUrl, RELEASE_URL_PREFIX } = require('./updater');
@@ -52,7 +61,7 @@ const CSP_HEADER = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'"
+  "frame-ancestors 'none'",
 ].join('; ');
 
 let mainWindow = null;
@@ -77,9 +86,8 @@ if (!isIsolatedTest) {
 }
 
 function getEffectiveBg(themeMode) {
-  const resolved = themeMode === 'system'
-    ? (nativeTheme.shouldUseDarkColors ? 'dark' : 'light')
-    : themeMode;
+  const resolved =
+    themeMode === 'system' ? (nativeTheme.shouldUseDarkColors ? 'dark' : 'light') : themeMode;
   return resolved === 'dark' ? '#0B192C' : '#F4F7FB';
 }
 
@@ -130,11 +138,11 @@ function buildCsvReport(items) {
     'dupType',
     'dupRecommendedKeep',
     'model',
-    'analyzedAt'
+    'analyzedAt',
   ];
   const rows = [headers.join(',')];
   for (const item of items) {
-    rows.push(headers.map((h) => toCsvCell(item?.[h])).join(','));
+    rows.push(headers.map(h => toCsvCell(item?.[h])).join(','));
   }
   return '\uFEFF' + rows.join('\r\n');
 }
@@ -168,8 +176,8 @@ function createMainWindow() {
       sandbox: true,
       webSecurity: true,
       allowRunningInsecureContent: false,
-      spellcheck: false
-    }
+      spellcheck: false,
+    },
   });
 
   if (wb.maximized) {
@@ -189,8 +197,8 @@ function createMainWindow() {
         height: bounds.height,
         x: bounds.x,
         y: bounds.y,
-        maximized
-      }
+        maximized,
+      },
     });
   };
   const scheduleBoundsSave = () => {
@@ -234,7 +242,7 @@ function setupCsp() {
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
     const responseHeaders = {
       ...details.responseHeaders,
-      'Content-Security-Policy': [CSP_HEADER]
+      'Content-Security-Policy': [CSP_HEADER],
     };
     callback({ responseHeaders });
   });
@@ -242,7 +250,7 @@ function setupCsp() {
 
 function registerIpcHandlers() {
   analysisQueue = new AnalysisQueue(
-    (update) => {
+    update => {
       const existing = sessionItemsMap.get(update.id);
       if (existing) {
         sessionItemsMap.set(update.id, { ...existing, ...update });
@@ -253,7 +261,7 @@ function registerIpcHandlers() {
       getLang: () => currentLang,
       getConcurrency: () => getSettings().concurrency,
       getPreferredModel: () => getSettings().preferredModel,
-      onStateChange: (queueState) => sendToRenderer('picsense:queue-state', queueState)
+      onStateChange: queueState => sendToRenderer('picsense:queue-state', queueState),
     }
   );
 
@@ -264,12 +272,12 @@ function registerIpcHandlers() {
     defaultModel: GEMINI_MODEL,
     supportedExtensions: Array.from(ALLOWED_EXTENSIONS),
     historyPath: getHistoryPath(),
-    userDataPath: app.getPath('userData')
+    userDataPath: app.getPath('userData'),
   }));
 
   ipcMain.handle('picsense:get-models', () => ({
     defaultModel: GEMINI_MODEL,
-    models: GEMINI_CANDIDATE_MODELS
+    models: GEMINI_CANDIDATE_MODELS,
   }));
 
   ipcMain.handle('picsense:get-settings', () => getSettingsSummary());
@@ -313,7 +321,7 @@ function registerIpcHandlers() {
       return {
         ok: false,
         errorCode: 'INVALID_INPUT',
-        message: err?.message || msg(currentLang, 'keySaveFailed')
+        message: err?.message || msg(currentLang, 'keySaveFailed'),
       };
     }
   });
@@ -322,28 +330,26 @@ function registerIpcHandlers() {
 
   ipcMain.handle('picsense:test-api-key', async (_event, candidateKey) => {
     const keyToTest =
-      typeof candidateKey === 'string' && candidateKey.trim()
-        ? candidateKey.trim()
-        : getApiKey();
+      typeof candidateKey === 'string' && candidateKey.trim() ? candidateKey.trim() : getApiKey();
 
     try {
       return await testApiKeyWithGemini(keyToTest, {
         lang: currentLang,
-        preferredModel: getSettings().preferredModel
+        preferredModel: getSettings().preferredModel,
       });
     } catch (err) {
       const code = err instanceof PicSenseError ? err.code : 'API_ERROR';
       return {
         ok: false,
         errorCode: code,
-        message: err?.message || msg(currentLang, 'keyTestFailed')
+        message: err?.message || msg(currentLang, 'keyTestFailed'),
       };
     }
   });
 
   ipcMain.handle('picsense:pick-files', async () => {
     const parent = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
-    const exts = Array.from(ALLOWED_EXTENSIONS).map((e) => e.replace(/^\./, ''));
+    const exts = Array.from(ALLOWED_EXTENSIONS).map(e => e.replace(/^\./, ''));
     const result = await dialog.showOpenDialog(parent, {
       title: msg(currentLang, 'pickFilesTitle'),
       buttonLabel: msg(currentLang, 'pickFilesBtn'),
@@ -351,9 +357,9 @@ function registerIpcHandlers() {
       filters: [
         {
           name: `${msg(currentLang, 'pickFilesFilter')} (${exts.join(', ').toUpperCase()})`,
-          extensions: exts
-        }
-      ]
+          extensions: exts,
+        },
+      ],
     });
 
     if (result.canceled || !Array.isArray(result.filePaths)) {
@@ -367,7 +373,7 @@ function registerIpcHandlers() {
     const result = await dialog.showOpenDialog(parent, {
       title: msg(currentLang, 'pickFolderTitle'),
       buttonLabel: msg(currentLang, 'pickFolderBtn'),
-      properties: ['openDirectory', 'multiSelections']
+      properties: ['openDirectory', 'multiSelections'],
     });
 
     if (result.canceled || !Array.isArray(result.filePaths)) {
@@ -385,7 +391,12 @@ function registerIpcHandlers() {
     const hasKey = Boolean(getApiKey());
 
     if (!Array.isArray(rawPaths) || rawPaths.length === 0) {
-      return { accepted: [], rejected: [], skippedDuplicates: 0, missingKey: mode === 'analyze' && !hasKey };
+      return {
+        accepted: [],
+        rejected: [],
+        skippedDuplicates: 0,
+        missingKey: mode === 'analyze' && !hasKey,
+      };
     }
 
     const accepted = [];
@@ -394,7 +405,7 @@ function registerIpcHandlers() {
 
     // Expand directories recursively while preserving unsupported direct files for rejection reporting
     const expandedPaths = collectImagePaths(
-      rawPaths.filter((p) => typeof p === 'string' && p.trim().length > 0)
+      rawPaths.filter(p => typeof p === 'string' && p.trim().length > 0)
     );
 
     const shouldQueueAnalyze = mode === 'analyze' && hasKey && prefs.autoAnalyze;
@@ -404,7 +415,7 @@ function registerIpcHandlers() {
         rejected.push({
           filePath,
           fileName: path.basename(filePath),
-          reason: msg(currentLang, 'unsupportedFormat')
+          reason: msg(currentLang, 'unsupportedFormat'),
         });
         continue;
       }
@@ -454,25 +465,25 @@ function registerIpcHandlers() {
           category: null,
           model: prefs.preferredModel || GEMINI_MODEL,
           errorCode,
-          errorMessage
+          errorMessage,
         };
 
         sessionItemsMap.set(id, item);
         accepted.push({
           ...item,
-          historyThumbDataUrl: undefined
+          historyThumbDataUrl: undefined,
         });
       } catch (err) {
         rejected.push({
           filePath,
           fileName: path.basename(filePath),
-          reason: err?.message || msg(currentLang, 'unreadableImage')
+          reason: err?.message || msg(currentLang, 'unreadableImage'),
         });
       }
     }
 
     if (accepted.length > 0 && shouldQueueAnalyze) {
-      const queueItems = accepted.map((a) => sessionItemsMap.get(a.id)).filter(Boolean);
+      const queueItems = accepted.map(a => sessionItemsMap.get(a.id)).filter(Boolean);
       setImmediate(() => {
         analysisQueue.enqueue(queueItems);
       });
@@ -482,7 +493,7 @@ function registerIpcHandlers() {
       accepted,
       rejected,
       skippedDuplicates,
-      missingKey: mode === 'analyze' && !hasKey
+      missingKey: mode === 'analyze' && !hasKey,
     };
   });
 
@@ -492,12 +503,12 @@ function registerIpcHandlers() {
         ok: false,
         errorCode: 'MISSING_KEY',
         count: 0,
-        message: msg(currentLang, 'missingKeyShort')
+        message: msg(currentLang, 'missingKeyShort'),
       };
     }
     const idSet = Array.isArray(itemIds) && itemIds.length > 0 ? new Set(itemIds) : null;
     const targets = Array.from(sessionItemsMap.values()).filter(
-      (item) =>
+      item =>
         item &&
         (item.status === 'local' || item.status === 'error') &&
         (!idSet || idSet.has(item.id))
@@ -524,12 +535,12 @@ function registerIpcHandlers() {
         ok: false,
         errorCode: 'MISSING_KEY',
         count: 0,
-        message: msg(currentLang, 'missingKeyShort')
+        message: msg(currentLang, 'missingKeyShort'),
       };
     }
 
     const failedItems = Array.from(sessionItemsMap.values()).filter(
-      (item) => item && item.status === 'error'
+      item => item && item.status === 'error'
     );
 
     if (failedItems.length === 0) {
@@ -561,11 +572,12 @@ function registerIpcHandlers() {
     const scope = payload?.scope === 'history' ? 'history' : 'workspace';
     const sensitivity = payload?.sensitivity || getSettings().dupSensitivity || 'balanced';
     const sourceItems =
-      scope === 'history'
-        ? getAllHistory()
-        : Array.from(sessionItemsMap.values());
+      scope === 'history' ? getAllHistory() : Array.from(sessionItemsMap.values());
 
-    const { groups, metaById, duplicateCount, newlyComputed } = await findDuplicateGroups(sourceItems, { sensitivity });
+    const { groups, metaById, duplicateCount, newlyComputed } = await findDuplicateGroups(
+      sourceItems,
+      { sensitivity }
+    );
     const itemsMeta = {};
 
     for (const [id, meta] of metaById.entries()) {
@@ -575,7 +587,7 @@ function registerIpcHandlers() {
         dupType: meta.dupType,
         dupIsExactCopy: meta.dupIsExactCopy,
         dupRecommendedKeep: meta.dupRecommendedKeep,
-        dupDistance: meta.dupDistance
+        dupDistance: meta.dupDistance,
       };
       if (scope === 'workspace') {
         const existing = sessionItemsMap.get(id);
@@ -590,7 +602,7 @@ function registerIpcHandlers() {
             dupType: meta.dupType,
             dupIsExactCopy: meta.dupIsExactCopy,
             dupRecommendedKeep: meta.dupRecommendedKeep,
-            dupDistance: meta.dupDistance
+            dupDistance: meta.dupDistance,
           });
         }
       }
@@ -607,7 +619,7 @@ function registerIpcHandlers() {
       groupCount: groups.length,
       duplicateCount,
       groups,
-      itemsMeta
+      itemsMeta,
     };
   });
 
@@ -660,7 +672,7 @@ function registerIpcHandlers() {
           id,
           filePath,
           fileName,
-          message: msg(currentLang, 'invalidDeletePath')
+          message: msg(currentLang, 'invalidDeletePath'),
         });
         continue;
       }
@@ -678,12 +690,12 @@ function registerIpcHandlers() {
           id,
           filePath,
           fileName,
-          message: err?.message || msg(currentLang, 'trashFailed')
+          message: err?.message || msg(currentLang, 'trashFailed'),
         });
       }
     }
 
-    const deletedPathSet = new Set(deletedPaths.map((p) => path.resolve(p).toLowerCase()));
+    const deletedPathSet = new Set(deletedPaths.map(p => path.resolve(p).toLowerCase()));
     const deletedIdSet = new Set(deletedIds);
 
     for (const [sid, sItem] of Array.from(sessionItemsMap.entries())) {
@@ -707,7 +719,7 @@ function registerIpcHandlers() {
       deletedIds,
       deletedPaths,
       missingCount,
-      failed
+      failed,
     };
   });
 
@@ -721,7 +733,7 @@ function registerIpcHandlers() {
     const pick = await dialog.showOpenDialog(parent, {
       title: msg(currentLang, 'pickOrganizeTitle'),
       buttonLabel: msg(currentLang, 'pickOrganizeBtn'),
-      properties: ['openDirectory', 'createDirectory']
+      properties: ['openDirectory', 'createDirectory'],
     });
 
     if (pick.canceled || !pick.filePaths?.[0]) {
@@ -736,9 +748,10 @@ function registerIpcHandlers() {
     for (const entry of items) {
       const id = typeof entry?.id === 'string' ? entry.id : '';
       const srcPath = typeof entry?.filePath === 'string' ? entry.filePath : '';
-      const cat = typeof entry?.category === 'string' && VALID_CATEGORIES.includes(entry.category)
-        ? entry.category
-        : 'other';
+      const cat =
+        typeof entry?.category === 'string' && VALID_CATEGORIES.includes(entry.category)
+          ? entry.category
+          : 'other';
 
       if (!srcPath || !isSupportedImagePath(srcPath) || !isKnownAppPath(srcPath)) {
         failed.push({ id, filePath: srcPath, message: msg(currentLang, 'invalidDeletePath') });
@@ -757,7 +770,10 @@ function registerIpcHandlers() {
         const base = path.basename(srcPath, ext);
         let targetPath = path.join(targetDir, `${base}${ext}`);
         let counter = 1;
-        while (fs.existsSync(targetPath) && path.resolve(targetPath).toLowerCase() !== path.resolve(srcPath).toLowerCase()) {
+        while (
+          fs.existsSync(targetPath) &&
+          path.resolve(targetPath).toLowerCase() !== path.resolve(srcPath).toLowerCase()
+        ) {
           targetPath = path.join(targetDir, `${base}_${counter}${ext}`);
           counter += 1;
         }
@@ -776,7 +792,11 @@ function registerIpcHandlers() {
           }
           const existing = sessionItemsMap.get(id);
           if (existing) {
-            sessionItemsMap.set(id, { ...existing, filePath: targetPath, fileName: path.basename(targetPath) });
+            sessionItemsMap.set(id, {
+              ...existing,
+              filePath: targetPath,
+              fileName: path.basename(targetPath),
+            });
           }
           updateHistoryItem(id, { filePath: targetPath, fileName: path.basename(targetPath) });
           movedUpdates.push({ id, filePath: targetPath, fileName: path.basename(targetPath) });
@@ -785,7 +805,11 @@ function registerIpcHandlers() {
         }
         processed += 1;
       } catch (err) {
-        failed.push({ id, filePath: srcPath, message: err?.message || msg(currentLang, 'organizeFailed') });
+        failed.push({
+          id,
+          filePath: srcPath,
+          message: err?.message || msg(currentLang, 'organizeFailed'),
+        });
       }
     }
 
@@ -795,12 +819,11 @@ function registerIpcHandlers() {
   ipcMain.handle('picsense:export-results', async (_event, payload = {}) => {
     const format = payload?.format === 'csv' ? 'csv' : 'json';
     const scope = payload?.scope === 'history' ? 'history' : 'workspace';
-    const sourceItems = scope === 'history'
-      ? getAllHistory()
-      : Array.from(sessionItemsMap.values());
+    const sourceItems =
+      scope === 'history' ? getAllHistory() : Array.from(sessionItemsMap.values());
 
     // Strip heavy base64 thumbnails from exported reports
-    const cleanItems = sourceItems.map((item) => {
+    const cleanItems = sourceItems.map(item => {
       const copy = { ...item };
       delete copy.thumbnailDataUrl;
       delete copy.historyThumbDataUrl;
@@ -812,21 +835,38 @@ function registerIpcHandlers() {
     const result = await dialog.showSaveDialog(parent, {
       title: msg(currentLang, 'exportTitle'),
       defaultPath: defaultName,
-      filters: format === 'csv'
-        ? [{ name: msg(currentLang, 'exportCsvFilter'), extensions: ['csv'] }]
-        : [{ name: msg(currentLang, 'exportJsonFilter'), extensions: ['json'] }]
+      filters:
+        format === 'csv'
+          ? [{ name: msg(currentLang, 'exportCsvFilter'), extensions: ['csv'] }]
+          : [{ name: msg(currentLang, 'exportJsonFilter'), extensions: ['json'] }],
     });
 
     if (result.canceled || !result.filePath) {
       return { canceled: true };
     }
 
-    const content = format === 'csv'
-      ? buildCsvReport(cleanItems)
-      : JSON.stringify({ exportedAt: new Date().toISOString(), scope, count: cleanItems.length, items: cleanItems }, null, 2);
+    const content =
+      format === 'csv'
+        ? buildCsvReport(cleanItems)
+        : JSON.stringify(
+            {
+              exportedAt: new Date().toISOString(),
+              scope,
+              count: cleanItems.length,
+              items: cleanItems,
+            },
+            null,
+            2
+          );
 
     fs.writeFileSync(result.filePath, content, 'utf8');
-    return { canceled: false, ok: true, filePath: result.filePath, count: cleanItems.length, format };
+    return {
+      canceled: false,
+      ok: true,
+      filePath: result.filePath,
+      count: cleanItems.length,
+      format,
+    };
   });
 
   ipcMain.handle('picsense:get-history', () => getAllHistory());
@@ -882,7 +922,9 @@ function registerIpcHandlers() {
   });
 
   ipcMain.handle('picsense:open-release', async () => {
-    const url = isAllowedReleaseUrl(lastUpdateUrl) ? lastUpdateUrl : `${RELEASE_URL_PREFIX}releases/latest`;
+    const url = isAllowedReleaseUrl(lastUpdateUrl)
+      ? lastUpdateUrl
+      : `${RELEASE_URL_PREFIX}releases/latest`;
     await shell.openExternal(url);
     return { ok: true };
   });

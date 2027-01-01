@@ -19,8 +19,8 @@ const DEFAULT_SETTINGS = {
     height: 860,
     x: undefined,
     y: undefined,
-    maximized: false
-  }
+    maximized: false,
+  },
 };
 
 function clampInt(val, min, max, fallback) {
@@ -39,16 +39,18 @@ function sanitizeSettings(raw = {}) {
     dupSensitivity: VALID_SENSITIVITIES.includes(src.dupSensitivity)
       ? src.dupSensitivity
       : DEFAULT_SETTINGS.dupSensitivity,
-    preferredModel: typeof src.preferredModel === 'string' ? src.preferredModel.trim().slice(0, 80) : '',
-    autoAnalyze: typeof src.autoAnalyze === 'boolean' ? src.autoAnalyze : DEFAULT_SETTINGS.autoAnalyze,
+    preferredModel:
+      typeof src.preferredModel === 'string' ? src.preferredModel.trim().slice(0, 80) : '',
+    autoAnalyze:
+      typeof src.autoAnalyze === 'boolean' ? src.autoAnalyze : DEFAULT_SETTINGS.autoAnalyze,
     maxHistoryItems: clampInt(src.maxHistoryItems, 100, 5000, DEFAULT_SETTINGS.maxHistoryItems),
     windowBounds: {
       width: clampInt(wb.width, 900, 4096, DEFAULT_SETTINGS.windowBounds.width),
       height: clampInt(wb.height, 640, 2560, DEFAULT_SETTINGS.windowBounds.height),
       x: Number.isFinite(Number(wb.x)) ? Math.round(Number(wb.x)) : undefined,
       y: Number.isFinite(Number(wb.y)) ? Math.round(Number(wb.y)) : undefined,
-      maximized: Boolean(wb.maximized)
-    }
+      maximized: Boolean(wb.maximized),
+    },
   };
 }
 
@@ -89,7 +91,11 @@ function createSettingsStore(getUserDataDir) {
       fs.renameSync(tmpPath, filePath);
     } catch {
       fs.writeFileSync(filePath, content, 'utf8');
-      try { fs.unlinkSync(tmpPath); } catch { /* ignore */ }
+      try {
+        fs.unlinkSync(tmpPath);
+      } catch {
+        /* ignore */
+      }
     }
   }
 
@@ -100,7 +106,7 @@ function createSettingsStore(getUserDataDir) {
       ...patch,
       windowBounds: patch.windowBounds
         ? { ...current.windowBounds, ...patch.windowBounds }
-        : current.windowBounds
+        : current.windowBounds,
     });
     cache = merged;
     writeAtomic(merged);
@@ -133,6 +139,6 @@ module.exports = {
   sanitizeSettings,
   createSettingsStore,
   getSettings: () => getDefaultStore().get(),
-  updateSettings: (patch) => getDefaultStore().update(patch),
-  resetSettings: () => getDefaultStore().reset()
+  updateSettings: patch => getDefaultStore().update(patch),
+  resetSettings: () => getDefaultStore().reset(),
 };

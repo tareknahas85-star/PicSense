@@ -30,8 +30,10 @@
       'queue.pause': 'إيقاف مؤقت',
       'queue.resume': 'استئناف',
       'queue.cancel': 'إلغاء الكل',
-      'queue.pausedInvalidKey': 'وقف التحليل مؤقتاً لأنو مفتاح Gemini مرفوض. صحّحو بالإعدادات واضغط استئناف.',
-      'queue.pausedRateLimit': 'وقف التحليل مؤقتاً بسبب تكرر حد الطلبات (429). انتظر شوي واضغط استئناف.',
+      'queue.pausedInvalidKey':
+        'وقف التحليل مؤقتاً لأنو مفتاح Gemini مرفوض. صحّحو بالإعدادات واضغط استئناف.',
+      'queue.pausedRateLimit':
+        'وقف التحليل مؤقتاً بسبب تكرر حد الطلبات (429). انتظر شوي واضغط استئناف.',
       'upload.addBtn': 'إضافة صور',
       'upload.folderBtn': 'مجلد',
       'upload.folderTitle': 'اختر مجلد كامل لفحصو بشكل متكرر',
@@ -82,8 +84,10 @@
       'bulk.compare': 'مقارنة جنباً إلى جنب',
       'bulk.organize': 'نسخ/نقل لمجلد',
       'empty.title': 'مساحتك جاهزة لصورك',
-      'empty.descReady': 'اسحب صور أو مجلد كامل لهون. Gemini بيفرزها وبيصنفها، وكشف المكرر بيشتغل 100% على جهازك — وما في ملف بينحذف بدون تأكيدك.',
-      'empty.descNoKey': 'فيك تكشف الصور المكررة فوراً بدون مفتاح، أو افتح الإعدادات وضيف مفتاح Gemini المجاني للفرز الذكي.',
+      'empty.descReady':
+        'اسحب صور أو مجلد كامل لهون. Gemini بيفرزها وبيصنفها، وكشف المكرر بيشتغل 100% على جهازك — وما في ملف بينحذف بدون تأكيدك.',
+      'empty.descNoKey':
+        'فيك تكشف الصور المكررة فوراً بدون مفتاح، أو افتح الإعدادات وضيف مفتاح Gemini المجاني للفرز الذكي.',
       'empty.addBtn': 'إضافة صور',
       'empty.folderBtn': 'اختر مجلد',
       'empty.dupOnlyBtn': 'كشف المكرر بدون مفتاح',
@@ -94,31 +98,39 @@
       'history.clearedNotice': 'انمسح سجل التحليلات المحلي.',
       'history.readErr': 'ما قدرنا نقرا سجل التحليلات السابقة.',
       'history.emptyTitle': 'ما في تحليلات محفوظة لسا',
-      'history.emptyDesc': 'لما تحلل صور بـ«مساحة الصور»، نتايجها بتنحفظ هون تلقائياً لترجعلها وقت ما بدك.',
+      'history.emptyDesc':
+        'لما تحلل صور بـ«مساحة الصور»، نتايجها بتنحفظ هون تلقائياً لترجعلها وقت ما بدك.',
       'history.goWorkspace': 'روح لمساحة الصور',
       'how.title': 'كيف يعمل PicSense؟',
       'how.desc': 'أداة مكتبية من TaNa Lab لفرز الصور وكشف المكرر بأمان وخصوصية.',
       'how.startBtn': 'ابدأ فرز الصور',
       'how.s1Title': 'ضيف صور أو مجلد كامل',
-      'how.s1Desc': 'اسحب صور أو مجلدات كاملة بصيغ JPG وPNG وWEBP وAVIF وGIF وTIFF وBMP. فيك تفحص المكرر حتى بدون مفتاح API.',
+      'how.s1Desc':
+        'اسحب صور أو مجلدات كاملة بصيغ JPG وPNG وWEBP وAVIF وGIF وTIFF وBMP. فيك تفحص المكرر حتى بدون مفتاح API.',
       'how.s2Title': 'تصغير بالذاكرة وتحليل وتصنيف',
-      'how.s2Desc': 'بتنعمل نسخة صغيرة مؤقتة بالذاكرة (أطول ضلع ≤ 1024px) وبتنبعت لـGemini لتقييم الجودة والتصنيف. كشف المكرر محلي بالكامل.',
+      'how.s2Desc':
+        'بتنعمل نسخة صغيرة مؤقتة بالذاكرة (أطول ضلع ≤ 1024px) وبتنبعت لـGemini لتقييم الجودة والتصنيف. كشف المكرر محلي بالكامل.',
       'how.s3Title': 'القرار النهائي بإيدك',
-      'how.s3Desc': 'فيك تعدّل قرار أو تصنيف أي صورة يدوياً، تقارن المكررات جنباً إلى جنب، تنقل/تنسخ الصور لمجلدات، أو تحذف لسلة المحذوفات بعد تأكيدك.',
+      'how.s3Desc':
+        'فيك تعدّل قرار أو تصنيف أي صورة يدوياً، تقارن المكررات جنباً إلى جنب، تنقل/تنسخ الصور لمجلدات، أو تحذف لسلة المحذوفات بعد تأكيدك.',
       'how.privTitle': 'أمان المفتاح والخصوصية',
-      'how.privDesc': 'المفتاح بينحفظ مشفّر محلياً عبر Electron safeStorage (Windows DPAPI). واجهة البرنامج ما إلها وصول للإنترنت (connect-src \'none\'). ما في حذف تلقائي ولا تتبّع.',
+      'how.privDesc':
+        "المفتاح بينحفظ مشفّر محلياً عبر Electron safeStorage (Windows DPAPI). واجهة البرنامج ما إلها وصول للإنترنت (connect-src 'none'). ما في حذف تلقائي ولا تتبّع.",
       'how.shortcutsTitle': 'اختصارات لوحة المفاتيح',
-      'how.shortcutsDesc': 'Ctrl/Cmd + A لتحديد الكل · Delete لحذف المحدّد · ← / → للتنقل بنافذة التفاصيل · Esc لإغلاق النوافذ.',
+      'how.shortcutsDesc':
+        'Ctrl/Cmd + A لتحديد الكل · Delete لحذف المحدّد · ← / → للتنقل بنافذة التفاصيل · Esc لإغلاق النوافذ.',
       'key.ready': 'Gemini جاهز',
       'key.missing': 'مفتاح Gemini غير مُعد',
       'key.savedStatus': 'المفتاح محفوظ ومشفّر محلياً ({method}): {masked}',
       'key.missingStatus': 'ما في مفتاح Gemini API محفوظ لسا. ضيف مفتاح مجاني لتبدأ التحليل الذكي.',
-      'key.fallbackWarn': 'تنبيه: نظام التشفير الآمن للنظام (DPAPI/Keychain) غير متاح بهالبيئة، فالمفتاح محفوظ بتمويه AES محلي بدل خزنة النظام.',
+      'key.fallbackWarn':
+        'تنبيه: نظام التشفير الآمن للنظام (DPAPI/Keychain) غير متاح بهالبيئة، فالمفتاح محفوظ بتمويه AES محلي بدل خزنة النظام.',
       'settings.title': 'إعدادات PicSense',
       'settings.tabApi': 'مفتاح Gemini',
       'settings.tabPrefs': 'التفضيلات',
       'settings.tabAbout': 'حول البرنامج',
-      'settings.help': 'التطبيق بيستخدم نموذج Gemini Flash المجاني. اعمل مفتاح من Google AI Studio واحفظو هون مشفّر على جهازك.',
+      'settings.help':
+        'التطبيق بيستخدم نموذج Gemini Flash المجاني. اعمل مفتاح من Google AI Studio واحفظو هون مشفّر على جهازك.',
       'settings.openAiStudio': 'فتح Google AI Studio',
       'settings.keyLabel': 'مفتاح Gemini API',
       'settings.show': 'إظهار',
@@ -153,7 +165,8 @@
       'about.devName': 'Tarek Nahas (TaNa Lab)',
       'about.techLabel': 'التقنية',
       'about.bioLabel': 'نبذة',
-      'about.devBio': 'أداة مكتبية مفتوحة المصدر لفرز الصور وتصنيفها وكشف المكرر محلياً، مع بقاء القرار الكامل بإيدك.',
+      'about.devBio':
+        'أداة مكتبية مفتوحة المصدر لفرز الصور وتصنيفها وكشف المكرر محلياً، مع بقاء القرار الكامل بإيدك.',
       'about.updateLabel': 'التحديثات',
       'update.check': 'فحص التحديث',
       'update.open': 'تنزيل النسخة الجديدة',
@@ -165,7 +178,8 @@
       'update.noRelease': 'ما في إصدارات منشورة لسا.',
       'update.fail': 'ما قدرنا نفحص التحديث. تأكد من الإنترنت أو الـVPN.',
       'about.privacyLabel': 'الخصوصية والأمان',
-      'about.privacyVal': 'ما في ملف بينحذف لحالو — الحذف بينقل اختيارك لسلة المحذوفات، ومفتاح API محفوظ محلياً بدون أي خادم خاص فينا.',
+      'about.privacyVal':
+        'ما في ملف بينحذف لحالو — الحذف بينقل اختيارك لسلة المحذوفات، ومفتاح API محفوظ محلياً بدون أي خادم خاص فينا.',
       'about.creditsLabel': 'التراخيص والخطوط',
       'card.selectTitle': 'حدّد الصورة',
       'card.badgeAnalyzing': 'عم نحلل...',
@@ -237,7 +251,8 @@
       'del.single': 'بدك تنقل «{name}» لسلة المحذوفات؟',
       'del.multi': 'رح ننقل {n} صور محددة لسلة المحذوفات، وفيك ترجعها بعدين إذا بدك.',
       'del.more': '... و{n} صور تانية',
-      'notice.missingKey': 'ما حطيت مفتاح Gemini API لسا. فيك تفحص المكرر محلياً، أو ضيف المفتاح من الإعدادات للتحليل الذكي.',
+      'notice.missingKey':
+        'ما حطيت مفتاح Gemini API لسا. فيك تفحص المكرر محلياً، أو ضيف المفتاح من الإعدادات للتحليل الذكي.',
       'notice.rejected': 'تجاهلنا {n} ملف غير مدعوم ({name}: {reason}).',
       'notice.skippedDup': 'تم تخطي {n} صورة كانت مضافة مسبقاً بهالجلسة.',
       'notice.dragErr': 'ما قدرنا نقرا مسار الملفات المسحوبة. جرّب زر «إضافة صور».',
@@ -252,7 +267,7 @@
       'notice.revealErr': 'ما قدرنا نفتح مكان الملف.',
       'notice.exportOk': 'تم تصدير {n} سجل ({fmt}) إلى {path}.',
       'notice.overrideSaved': 'تم تحديث قرار/تصنيف الصورة يدوياً.',
-      'notice.queueCancelled': 'تم إلغاء المهام الجارية وإبقاء الصور محلية.'
+      'notice.queueCancelled': 'تم إلغاء المهام الجارية وإبقاء الصور محلية.',
     },
     en: {
       'app.title': 'PicSense — Smart Photo Triage',
@@ -282,8 +297,10 @@
       'queue.pause': 'Pause',
       'queue.resume': 'Resume',
       'queue.cancel': 'Cancel All',
-      'queue.pausedInvalidKey': 'Queue paused because your Gemini API key was rejected. Update it in Settings, then Resume.',
-      'queue.pausedRateLimit': 'Queue paused after repeated rate limits (429). Wait a moment, then Resume.',
+      'queue.pausedInvalidKey':
+        'Queue paused because your Gemini API key was rejected. Update it in Settings, then Resume.',
+      'queue.pausedRateLimit':
+        'Queue paused after repeated rate limits (429). Wait a moment, then Resume.',
       'upload.addBtn': 'Add Photos',
       'upload.folderBtn': 'Folder',
       'upload.folderTitle': 'Pick a folder to scan recursively',
@@ -334,8 +351,10 @@
       'bulk.compare': 'Compare Side-by-Side',
       'bulk.organize': 'Copy/Move to Folder',
       'empty.title': 'Your workspace is ready',
-      'empty.descReady': 'Drop photos or an entire folder here. Gemini triages and categorizes them while duplicate detection runs 100% locally — nothing is deleted without your confirmation.',
-      'empty.descNoKey': 'You can scan duplicates right away without an API key, or open Settings to add a free Gemini key for AI triage.',
+      'empty.descReady':
+        'Drop photos or an entire folder here. Gemini triages and categorizes them while duplicate detection runs 100% locally — nothing is deleted without your confirmation.',
+      'empty.descNoKey':
+        'You can scan duplicates right away without an API key, or open Settings to add a free Gemini key for AI triage.',
       'empty.addBtn': 'Add Photos',
       'empty.folderBtn': 'Pick Folder',
       'empty.dupOnlyBtn': 'Find Duplicates (No Key)',
@@ -346,31 +365,40 @@
       'history.clearedNotice': 'Local analysis history cleared.',
       'history.readErr': 'Could not read local analysis history.',
       'history.emptyTitle': 'No saved analyses yet',
-      'history.emptyDesc': 'Once you analyze photos in the Workspace, results appear here automatically.',
+      'history.emptyDesc':
+        'Once you analyze photos in the Workspace, results appear here automatically.',
       'history.goWorkspace': 'Go to Workspace',
       'how.title': 'How PicSense Works',
-      'how.desc': 'An open-source TaNa Lab tool for safe, private photo triage and local duplicate detection.',
+      'how.desc':
+        'An open-source TaNa Lab tool for safe, private photo triage and local duplicate detection.',
       'how.startBtn': 'Start Triaging',
       'how.s1Title': 'Add Photos or Folders',
-      'how.s1Desc': 'Drop photos or nested folders (JPG, PNG, WEBP, AVIF, GIF, TIFF, BMP). Duplicate scanning works offline with no API key.',
+      'how.s1Desc':
+        'Drop photos or nested folders (JPG, PNG, WEBP, AVIF, GIF, TIFF, BMP). Duplicate scanning works offline with no API key.',
       'how.s2Title': 'In-Memory Resize & Local Hashing',
-      'how.s2Desc': 'A temporary preview (≤ 1024px) is sent to Gemini for quality and category scoring. SHA-256 + dHash duplicate detection stays 100% local.',
+      'how.s2Desc':
+        'A temporary preview (≤ 1024px) is sent to Gemini for quality and category scoring. SHA-256 + dHash duplicate detection stays 100% local.',
       'how.s3Title': 'You Always Decide',
-      'how.s3Desc': 'Override any AI decision or category, compare duplicates side-by-side, organize into folders, or safely trash after confirming.',
+      'how.s3Desc':
+        'Override any AI decision or category, compare duplicates side-by-side, organize into folders, or safely trash after confirming.',
       'how.privTitle': 'Security & Privacy',
-      'how.privDesc': 'Your API key is encrypted locally via Electron safeStorage (Windows DPAPI). The renderer has connect-src \'none\'. Zero telemetry, zero auto-deletion.',
+      'how.privDesc':
+        "Your API key is encrypted locally via Electron safeStorage (Windows DPAPI). The renderer has connect-src 'none'. Zero telemetry, zero auto-deletion.",
       'how.shortcutsTitle': 'Keyboard Shortcuts',
-      'how.shortcutsDesc': 'Ctrl/Cmd + A select all visible · Delete trash selected · ← / → navigate detail view · Esc close modals.',
+      'how.shortcutsDesc':
+        'Ctrl/Cmd + A select all visible · Delete trash selected · ← / → navigate detail view · Esc close modals.',
       'key.ready': 'Gemini Ready',
       'key.missing': 'Gemini Key Not Set',
       'key.savedStatus': 'Key saved & encrypted locally ({method}): {masked}',
       'key.missingStatus': 'No Gemini API key saved yet. Add a free key to start AI triage.',
-      'key.fallbackWarn': 'Note: OS secret storage (DPAPI/Keychain) is unavailable here; the key uses local AES obfuscation instead.',
+      'key.fallbackWarn':
+        'Note: OS secret storage (DPAPI/Keychain) is unavailable here; the key uses local AES obfuscation instead.',
       'settings.title': 'PicSense Settings',
       'settings.tabApi': 'Gemini Key',
       'settings.tabPrefs': 'Preferences',
       'settings.tabAbout': 'About',
-      'settings.help': 'Uses the free Gemini Flash tier. Create a key in Google AI Studio and save it encrypted locally.',
+      'settings.help':
+        'Uses the free Gemini Flash tier. Create a key in Google AI Studio and save it encrypted locally.',
       'settings.openAiStudio': 'Open Google AI Studio',
       'settings.keyLabel': 'Gemini API Key',
       'settings.show': 'Show',
@@ -405,7 +433,8 @@
       'about.devName': 'Tarek Nahas (TaNa Lab)',
       'about.techLabel': 'Stack',
       'about.bioLabel': 'About',
-      'about.devBio': 'An open-source desktop tool for AI photo triage and local duplicate detection — you always make the final call.',
+      'about.devBio':
+        'An open-source desktop tool for AI photo triage and local duplicate detection — you always make the final call.',
       'about.updateLabel': 'Updates',
       'update.check': 'Check for updates',
       'update.open': 'Download new version',
@@ -417,7 +446,8 @@
       'update.noRelease': 'No published releases yet.',
       'update.fail': 'Could not check for updates. Check your internet or VPN.',
       'about.privacyLabel': 'Privacy & Safety',
-      'about.privacyVal': 'No file is ever deleted automatically — deletions go to the Recycle Bin, and your key stays local with no backend server.',
+      'about.privacyVal':
+        'No file is ever deleted automatically — deletions go to the Recycle Bin, and your key stays local with no backend server.',
       'about.creditsLabel': 'Licenses & Fonts',
       'card.selectTitle': 'Select photo',
       'card.badgeAnalyzing': 'Analyzing...',
@@ -474,7 +504,8 @@
       'compare.keepOnly': 'Keep This & Trash Others',
       'compare.deleteThis': 'Trash This Copy',
       'org.title': 'Organize Photos into Folder',
-      'org.desc': 'Choose whether to copy or move {n} photo(s) into a folder. No files will be deleted.',
+      'org.desc':
+        'Choose whether to copy or move {n} photo(s) into a folder. No files will be deleted.',
       'org.copy': 'Copy (safer)',
       'org.move': 'Move files',
       'org.groupByCat': 'Create subfolders by category (nature, people...)',
@@ -489,7 +520,8 @@
       'del.single': 'Move "{name}" to the Recycle Bin?',
       'del.multi': 'Move {n} selected photos to the Recycle Bin? You can restore them later.',
       'del.more': '... and {n} more photo(s)',
-      'notice.missingKey': 'Gemini API key is not set yet. You can still scan duplicates locally, or add your key in Settings for AI triage.',
+      'notice.missingKey':
+        'Gemini API key is not set yet. You can still scan duplicates locally, or add your key in Settings for AI triage.',
       'notice.rejected': 'Ignored {n} unsupported file(s) ({name}: {reason}).',
       'notice.skippedDup': 'Skipped {n} photo(s) already in this session.',
       'notice.dragErr': 'Could not read dropped paths. Try clicking "Add Photos".',
@@ -504,8 +536,8 @@
       'notice.revealErr': 'Could not open file location.',
       'notice.exportOk': 'Exported {n} items ({fmt}) to {path}.',
       'notice.overrideSaved': 'Photo decision/category updated manually.',
-      'notice.queueCancelled': 'Cancelled active analysis and kept photos locally.'
-    }
+      'notice.queueCancelled': 'Cancelled active analysis and kept photos locally.',
+    },
   };
 
   window.PicSenseI18n = {
@@ -519,6 +551,6 @@
         }
       }
       return text;
-    }
+    },
   };
 })();

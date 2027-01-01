@@ -33,7 +33,7 @@ function createKeyStore({ getUserDataDir, safeStorage }) {
       method: 'aes-256-gcm-fallback',
       payload: enc.toString('base64'),
       iv: iv.toString('base64'),
-      tag: tag.toString('base64')
+      tag: tag.toString('base64'),
     };
   }
 
@@ -70,7 +70,11 @@ function createKeyStore({ getUserDataDir, safeStorage }) {
       fs.renameSync(tmpPath, filePath);
     } catch {
       fs.writeFileSync(filePath, content, { encoding: 'utf8', mode: 0o600 });
-      try { fs.unlinkSync(tmpPath); } catch { /* ignore */ }
+      try {
+        fs.unlinkSync(tmpPath);
+      } catch {
+        /* ignore */
+      }
     }
   }
 
@@ -95,14 +99,14 @@ function createKeyStore({ getUserDataDir, safeStorage }) {
         version: 1,
         method: 'safeStorage',
         payload: encrypted.toString('base64'),
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       };
     } else {
       const fallback = encryptFallback(key);
       record = {
         version: 1,
         ...fallback,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       };
     }
 
@@ -112,7 +116,7 @@ function createKeyStore({ getUserDataDir, safeStorage }) {
       hasKey: true,
       maskedKey: maskKey(key),
       encryptionMethod: record.method,
-      isFallback: record.method !== 'safeStorage'
+      isFallback: record.method !== 'safeStorage',
     };
   }
 
@@ -146,13 +150,14 @@ function createKeyStore({ getUserDataDir, safeStorage }) {
   function getSettingsSummary() {
     const record = readRecord();
     const key = getApiKey();
-    const method = record?.method || (isSafeStorageReady() ? 'safeStorage' : 'aes-256-gcm-fallback');
+    const method =
+      record?.method || (isSafeStorageReady() ? 'safeStorage' : 'aes-256-gcm-fallback');
     return {
       hasKey: Boolean(key),
       maskedKey: key ? maskKey(key) : '',
       encryptionMethod: method,
       isFallback: method !== 'safeStorage',
-      updatedAt: record?.updatedAt || null
+      updatedAt: record?.updatedAt || null,
     };
   }
 
@@ -165,7 +170,7 @@ function getDefaultStore() {
     const { app, safeStorage } = require('electron');
     defaultStore = createKeyStore({
       getUserDataDir: () => app.getPath('userData'),
-      safeStorage
+      safeStorage,
     });
   }
   return defaultStore;
@@ -177,5 +182,5 @@ module.exports = {
   saveApiKey: (rawKey, lang) => getDefaultStore().saveApiKey(rawKey, lang),
   getApiKey: () => getDefaultStore().getApiKey(),
   clearApiKey: () => getDefaultStore().clearApiKey(),
-  getSettingsSummary: () => getDefaultStore().getSettingsSummary()
+  getSettingsSummary: () => getDefaultStore().getSettingsSummary(),
 };

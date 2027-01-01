@@ -17,7 +17,7 @@ class AnalysisQueue {
       prepareImageFn = prepareImageForGemini,
       analyzeFn = analyzeImageWithGemini,
       upsertHistoryFn = historyStore.upsertHistoryItems,
-      onStateChange = null
+      onStateChange = null,
     } = {}
   ) {
     // Backwards compatibility if a function is passed directly as 2nd argument
@@ -32,8 +32,10 @@ class AnalysisQueue {
       this.onStateChange = null;
     } else {
       this.getLang = typeof getLang === 'function' ? getLang : () => 'ar';
-      this.getConcurrency = typeof getConcurrency === 'function' ? getConcurrency : () => DEFAULT_MAX_CONCURRENCY;
-      this.getPreferredModel = typeof getPreferredModel === 'function' ? getPreferredModel : () => '';
+      this.getConcurrency =
+        typeof getConcurrency === 'function' ? getConcurrency : () => DEFAULT_MAX_CONCURRENCY;
+      this.getPreferredModel =
+        typeof getPreferredModel === 'function' ? getPreferredModel : () => '';
       this.getApiKeyFn = getApiKeyFn;
       this.prepareImageFn = prepareImageFn;
       this.analyzeFn = analyzeFn;
@@ -57,7 +59,7 @@ class AnalysisQueue {
       paused: this.paused,
       pauseReason: this.pauseReason,
       queuedCount: this.queue.length,
-      activeCount: this.activeCount
+      activeCount: this.activeCount,
     };
   }
 
@@ -83,7 +85,7 @@ class AnalysisQueue {
           id: item.id,
           status: 'error',
           errorCode: 'MISSING_KEY',
-          errorMessage: msg(lang, 'missingKey')
+          errorMessage: msg(lang, 'missingKey'),
         });
       }
       return 0;
@@ -101,7 +103,7 @@ class AnalysisQueue {
         id: item.id,
         status: 'queued',
         errorCode: null,
-        errorMessage: null
+        errorMessage: null,
       });
     }
 
@@ -161,7 +163,7 @@ class AnalysisQueue {
         id: item.id,
         status: 'local',
         errorCode: null,
-        errorMessage: null
+        errorMessage: null,
       });
     }
     for (const [id, ctrl] of this.activeControllers.entries()) {
@@ -175,7 +177,7 @@ class AnalysisQueue {
         id,
         status: 'local',
         errorCode: 'CANCELLED',
-        errorMessage: msg(lang, 'cancelled')
+        errorMessage: msg(lang, 'cancelled'),
       });
     }
     this.paused = false;
@@ -188,7 +190,7 @@ class AnalysisQueue {
     if (!itemId) return;
     this.cancelledIds.add(itemId);
     this.pendingOrActiveIds.delete(itemId);
-    this.queue = this.queue.filter((item) => item.id !== itemId);
+    this.queue = this.queue.filter(item => item.id !== itemId);
     const ctrl = this.activeControllers.get(itemId);
     if (ctrl) {
       try {
@@ -202,7 +204,10 @@ class AnalysisQueue {
 
   pump() {
     if (this.paused) return;
-    const maxConc = Math.min(4, Math.max(1, Number(this.getConcurrency()) || DEFAULT_MAX_CONCURRENCY));
+    const maxConc = Math.min(
+      4,
+      Math.max(1, Number(this.getConcurrency()) || DEFAULT_MAX_CONCURRENCY)
+    );
     while (!this.paused && this.activeCount < maxConc && this.queue.length > 0) {
       const next = this.queue.shift();
       this.activeCount += 1;
@@ -234,7 +239,7 @@ class AnalysisQueue {
       id: item.id,
       status: 'analyzing',
       errorCode: null,
-      errorMessage: null
+      errorMessage: null,
     });
 
     try {
@@ -252,7 +257,7 @@ class AnalysisQueue {
         mimeType: prepared.mimeType,
         lang,
         preferredModel: this.getPreferredModel(),
-        signal: controller.signal
+        signal: controller.signal,
       });
 
       // Prevent race condition where user deleted/cancelled this item while request was in flight
@@ -281,19 +286,23 @@ class AnalysisQueue {
         analyzedAt,
         status: 'done',
         errorCode: null,
-        errorMessage: null
+        errorMessage: null,
       };
 
       this.upsertHistoryFn([
         {
           ...completed,
-          thumbnailDataUrl: item.historyThumbDataUrl || item.thumbnailDataUrl || ''
-        }
+          thumbnailDataUrl: item.historyThumbDataUrl || item.thumbnailDataUrl || '',
+        },
       ]);
 
       this.emit(completed);
     } catch (err) {
-      if (this.cancelledIds.has(item.id) || controller.signal.aborted || err?.code === 'CANCELLED') {
+      if (
+        this.cancelledIds.has(item.id) ||
+        controller.signal.aborted ||
+        err?.code === 'CANCELLED'
+      ) {
         return;
       }
 
@@ -304,7 +313,7 @@ class AnalysisQueue {
         id: item.id,
         status: 'error',
         errorCode: code,
-        errorMessage: message
+        errorMessage: message,
       });
 
       // Smart pause so invalid keys or exhausted quotas don't burn through the whole queue
@@ -332,5 +341,5 @@ class AnalysisQueue {
 
 module.exports = {
   AnalysisQueue,
-  MAX_CONCURRENCY: DEFAULT_MAX_CONCURRENCY
+  MAX_CONCURRENCY: DEFAULT_MAX_CONCURRENCY,
 };
