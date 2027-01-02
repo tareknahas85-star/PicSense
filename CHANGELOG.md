@@ -5,6 +5,7 @@
 - New TaNa Lab app icon for the program and the in-app logo.
 - Fixed the Copy/Move buttons layout in the Organize window.
 - First published build of the 2.0 redesign below.
+- Rebuilt on 2027-01-02: duplicate detection now catches more resized copies in the **balanced** and **loose** sensitivity modes (dHash distance raised from 6 to 8 and from 10 to 12). **Strict** is unchanged. If you downloaded 2.0.1 before this date, download it again to get this fix.
 
 ## 2.0.0 (2026-12-28) — TaNa Lab Brand Kit v2 Redesign & Core Upgrade
 
